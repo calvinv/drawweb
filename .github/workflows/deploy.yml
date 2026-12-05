@@ -1,0 +1,64 @@
+name: Check and deploy
+
+# Every push and pull request is checked (deploy/check.mjs). A push to main that passes is deployed to
+# kids.rynodev.com. (GitHub Pages publishes main to calvinv.github.io/drawweb by itself.)
+#
+# Deploy secrets (repo Settings → Secrets and variables → Actions). This repo is public, so nothing about the
+# server is kept in the code:
+#   KIDS_DEPLOY_KEY    private half of the deploy-only SSH key. On the server its public half is kidsdeploy's only
+#                      authorized key, locked to /usr/local/bin/kids-receive: it can replace the two pages and do
+#                      nothing else (no shell, no forwarding). Revoke it by emptying
+#                      /var/lib/kidsdeploy/.ssh/authorized_keys.
+#   KIDS_HOST          the server's address
+#   KIDS_KNOWN_HOSTS   the server's host key line, so the job only ever talks to that server
+# Pull requests (including from forks) never get these secrets and never deploy.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check the pages
+        run: node deploy/check.mjs
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-kids
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Deploy to kids.rynodev.com
+        env:
+          KIDS_DEPLOY_KEY: ${{ secrets.KIDS_DEPLOY_KEY }}
+          KIDS_HOST: ${{ secrets.KIDS_HOST }}
+          KIDS_KNOWN_HOSTS: ${{ secrets.KIDS_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KIDS_DEPLOY_KEY" > ~/.ssh/kids_deploy
+          printf '%s\n' "$KIDS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tar -czf - index.html paint.html |
+            ssh -i ~/.ssh/kids_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+              "kidsdeploy@$KIDS_HOST"
+          rm -f ~/.ssh/kids_deploy
+      - name: Check it's live
+        run: |
+          sleep 2
+          curl -fsS https://kids.rynodev.com/paint.html | grep -q 'Content-Security-Policy'
+          echo "✓ https://kids.rynodev.com is up to date"

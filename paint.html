@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#fdf6ec">
 <title>Paint Studio</title>
 <style>
@@ -97,13 +99,36 @@
     header { gap: 6px; }
   }
 
-  /* sideways phone / tablet / desktop: panel goes on the right */
+  /* picture screen: just the tools and a button that swaps to the palette */
+  .sizes { display: flex; gap: 10px; }
+  #palBtn { background: #fff3c4; }
+  .cdot { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; vertical-align: middle;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3); background: #fff; }
+
+  /* palette screen: slides up over the picture (the picture keeps its size underneath, so nothing gets blurry) */
+  #palView { position: fixed; inset: 0; z-index: 15; background: #fdf6ec; display: flex; flex-direction: column; gap: 10px;
+    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
+    transform: translateY(100%); visibility: hidden; transition: transform .25s, visibility 0s .25s; }
+  #palView.open { transform: none; visibility: visible; transition: transform .25s; }
+  #palView .top { display: flex; align-items: center; gap: 10px; }
+  #palView .top #goals { flex: 1; }
+  #preview { width: 44px; height: 44px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 2px #ddd; }
+  #palView .palrow { flex: 1; min-height: 0; }
+  /* upright phones: palette uses the full width, its buttons go in a row underneath */
+  @media (max-width: 599px) {
+    #palView .palrow { flex-wrap: wrap; align-content: center; column-gap: 40px; }
+    #palette { order: -1; }
+    #palView .side { flex-direction: row; }
+  }
+
+  /* sideways: tools go down the right of the picture */
   @media (orientation: landscape) and (min-width: 560px) {
     #app { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; }
     header { grid-column: 1 / 3; }
     #stage { grid-row: 2; }
-    /* wider when the picture is limited by height anyway, so the palette gets that spare room */
-    #panel { grid-row: 2; grid-column: 2; width: clamp(480px, max(calc(100vw - 100dvh + 40px), 42vw), 720px); justify-content: center; }
+    #panel { grid-row: 2; grid-column: 2; justify-content: center; }
+    #toolbar { flex-direction: column; flex-wrap: nowrap; }
+    #toolbar .tool { width: 100%; }
   }
 </style>
 </head>
@@ -126,34 +151,44 @@
   </main>
 
   <section id="panel">
-    <div class="row">
+    <div class="row" id="toolbar">
       <button class="tool on" data-tool="fill">🪣 Fill</button>
       <button class="tool" data-tool="brush">🖌️ Brush</button>
-      <button class="size" data-size="6"><i style="width:8px;height:8px"></i></button>
-      <button class="size on" data-size="14"><i style="width:14px;height:14px"></i></button>
-      <button class="size" data-size="30"><i style="width:26px;height:26px"></i></button>
-    </div>
-    <div class="row" id="goals"></div>
-    <div class="row palrow" id="palrow">
-      <div class="side left">
-        <button class="round" id="brushChip" title="Your brush">
-          <svg viewBox="0 0 40 40"><g stroke="#333" stroke-width="2" stroke-linejoin="round">
-            <path d="M24 18 L36 4 L38 6 L26 20 Z" fill="#c8874b"/>
-            <path d="M20 16 L24 18 L26 20 L24 24 L18 22 Z" fill="#bbb"/>
-            <path id="tip" d="M18 22 L24 24 C22 32 14 36 4 37 C8 31 9 25 18 22 Z" fill="#fff" stroke-dasharray="3 2"/>
-          </g></svg>
-        </button>
-        <button class="round" id="wash" title="Wash the brush">🫙</button>
+      <div class="sizes">
+        <button class="size" data-size="6"><i style="width:8px;height:8px"></i></button>
+        <button class="size on" data-size="14"><i style="width:14px;height:14px"></i></button>
+        <button class="size" data-size="30"><i style="width:26px;height:26px"></i></button>
       </div>
-      <canvas id="palette"></canvas>
-      <div class="side right">
-        <button class="round" id="wipe" title="Wipe the palette">🧽</button>
-        <button class="round" id="pot" title="Save this colour in a pot"></button>
-      </div>
+      <button class="tool" id="palBtn" title="Mix paints"><span class="cdot" id="palDot"></span> 🎨 Paints</button>
     </div>
-    <div class="row" id="pots"></div>
   </section>
 </div>
+
+<!-- the palette gets its own screen, so the picture can be big -->
+<section id="palView" aria-hidden="true">
+  <div class="top">
+    <button class="hbtn" id="backBtn" title="Back to the picture"><canvas id="preview" width="88" height="88"></canvas> Back</button>
+    <div class="row" id="goals"></div>
+  </div>
+  <div class="row palrow" id="palrow">
+    <div class="side left">
+      <button class="round" id="brushChip" title="Your brush">
+        <svg viewBox="0 0 40 40"><g stroke="#333" stroke-width="2" stroke-linejoin="round">
+          <path d="M24 18 L36 4 L38 6 L26 20 Z" fill="#c8874b"/>
+          <path d="M20 16 L24 18 L26 20 L24 24 L18 22 Z" fill="#bbb"/>
+          <path id="tip" d="M18 22 L24 24 C22 32 14 36 4 37 C8 31 9 25 18 22 Z" fill="#fff" stroke-dasharray="3 2"/>
+        </g></svg>
+      </button>
+      <button class="round" id="wash" title="Wash the brush">🫙</button>
+    </div>
+    <canvas id="palette"></canvas>
+    <div class="side right">
+      <button class="round" id="wipe" title="Wipe the palette">🧽</button>
+      <button class="round" id="pot" title="Save this colour in a pot"></button>
+    </div>
+  </div>
+  <div class="row" id="pots"></div>
+</section>
 
 <div id="toast"></div>
 
@@ -424,6 +459,7 @@ const potSVG = c => `<svg viewBox="0 0 40 40"><g stroke="#555" stroke-width="2" 
 
 function showBrush() {
   const c = brushRGB();
+  document.getElementById('palDot').style.background = c ? hex(c) : '#fff';
   tipEl.setAttribute('fill', c ? hex(c) : '#fff');
   tipEl.setAttribute('stroke-dasharray', c ? '' : '3 2');
   potBtn.innerHTML = potSVG(c && hex(c)) + '<span class="plus">+</span>';
@@ -504,6 +540,19 @@ function checkGoals(rgb) {
   }
 }
 
+// ================= swapping between the picture and the palette =================
+const backBtn = document.getElementById('backBtn'), preview = document.getElementById('preview');
+function openPalette() {
+  const pc = preview.getContext('2d');
+  pc.fillStyle = '#fff'; pc.fillRect(0, 0, preview.width, preview.height);
+  pc.drawImage(colorC, 0, 0, preview.width, preview.height);
+  pc.drawImage(linesC, 0, 0, preview.width, preview.height);
+  palView.classList.add('open'); palView.setAttribute('aria-hidden', 'false');
+}
+function closePalette() { palView.classList.remove('open'); palView.setAttribute('aria-hidden', 'true'); }
+document.getElementById('palBtn').onclick = openPalette;
+backBtn.onclick = closePalette;
+
 function nudgeBrush() { chip.classList.remove('shake'); void chip.offsetWidth; chip.classList.add('shake'); }
 document.getElementById('wash').onclick = () => { brush = null; showBrush(); renderPalette(); };
 
@@ -534,12 +583,15 @@ function palettePath(ctx) {
 const wellR = () => PH * 0.1;
 const PAL_RATIO = 0.7;   // palette height / width
 
+// The palette has its own screen, laid out even while hidden, so it can be sized any time.
+const palView = document.getElementById('palView');
 function layoutPalette() {
-  const avail = palrow.clientWidth - 2 * (58 + 12);   // room for the side buttons and gaps
-  const portrait = !matchMedia('(orientation: landscape) and (min-width: 560px)').matches;
-  let w = Math.max(160, Math.min(avail, portrait ? 600 : 700));
-  // upright: leave most of the height for the picture; sideways: fill the panel's height
-  const maxH = portrait ? Math.round(innerHeight * 0.4) : Math.max(140, innerHeight - 340);   // sideways: leave room for the bigger buttons
+  const narrow = matchMedia('(max-width: 599px)').matches;      // buttons go underneath instead of beside
+  const avail = palrow.clientWidth - (narrow ? 0 : 2 * (58 + 12));
+  let w = Math.max(160, Math.min(avail, 900));
+  // as tall as the screen allows after the top bar (Back and the goals), a row of pots and (upright phones) the buttons row
+  const used = palView.querySelector('.top').offsetHeight + 60 + 3 * 10 + 24;
+  const maxH = Math.max(120, palView.clientHeight - used - (narrow ? 70 : 0));
   if (w * PAL_RATIO > maxH) w = Math.round(maxH / PAL_RATIO);
   const h = Math.round(w * PAL_RATIO);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -565,6 +617,7 @@ function layoutPalette() {
 }
 
 function renderPalette() {
+  if (!PW) return;
   const s = pScale;
   pctx.clearRect(0, 0, PW, PH);
   // wooden board
@@ -773,8 +826,8 @@ redoBtn.onclick = () => {
 
 // ================= tools =================
 let tool = 'fill', size = 14;
-document.querySelectorAll('.tool').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tool').forEach(x => x.classList.remove('on'));
+document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tool[data-tool]').forEach(x => x.classList.remove('on'));
   b.classList.add('on'); tool = b.dataset.tool;
 });
 document.querySelectorAll('.size').forEach(b => b.onclick = () => {
@@ -792,7 +845,7 @@ let drawing = false, last = null, strokeRGB = null;
 colorC.addEventListener('pointerdown', e => {
   e.preventDefault();
   const rgb = brushRGB();
-  if (!rgb) { nudgeBrush(); return; }   // clean brush: dip it in paint first
+  if (!rgb) { openPalette(); toast('Dip the brush in a paint first 🖌️'); return; }   // clean brush: off to the paints
   const p = canvasPoint(e);
   if (tool === 'fill') { fillAt(Math.floor(p.x), Math.floor(p.y), rgb); return; }
   pushUndo();

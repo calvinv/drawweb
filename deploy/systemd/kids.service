@@ -1,0 +1,43 @@
+[Unit]
+Description=kids.rynodev.com: Draw Party and Paint Studio (static pages)
+After=network.target
+
+[Service]
+User=kids
+Group=kids
+# A tiny static web server, listening on localhost only; Cloudflare's tunnel sends kids.rynodev.com here.
+# The config file is empty on purpose, so a stray /etc/httpd.conf can never change what it does.
+ExecStart=/usr/bin/busybox httpd -f -p 127.0.0.1:8090 -h /opt/kids/site -c /opt/kids/httpd.conf
+Restart=always
+RestartSec=2
+
+# This machine also runs noalgo and sorty: cap what a flood of requests can take from them.
+MemoryMax=64M
+TasksMax=64
+CPUQuota=50%
+
+# It only needs to read the pages and listen on localhost, so take everything else away.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

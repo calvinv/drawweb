@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs on the server as the forced command of the kidsdeploy SSH key: whatever the client asks for, this is all
+# that key can do. It reads a .tar.gz of the two pages on stdin, checks them, and swaps them in.
+set -eu
+SITE=/opt/kids/site
+FILES="index.html paint.html"
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+head -c 5000000 > "$tmp/in.tgz"                  # the pages are ~70 KB; anything near this is wrong
+# Only the named files come out, never owners or permissions from the archive.
+tar -xzf "$tmp/in.tgz" -C "$tmp" --no-same-owner --no-same-permissions $FILES
+for f in $FILES; do
+  p="$tmp/$f"
+  # plain files only: no links (which could point at other files on the server), nothing huge
+  if [ ! -f "$p" ] || [ -L "$p" ] || [ "$(stat -c %h "$p")" != 1 ] || [ "$(stat -c %s "$p")" -gt 2000000 ]; then
+    echo "refusing $f" >&2; exit 1
+  fi
+done
+for f in $FILES; do
+  install -m 644 "$tmp/$f" "$SITE/.$f.new"
+  mv -f "$SITE/.$f.new" "$SITE/$f"               # a rename, so visitors never see half a page
+done
+echo "pages updated"
