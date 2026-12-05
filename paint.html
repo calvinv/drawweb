@@ -15,11 +15,12 @@
   #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 
-  header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; }
+  header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; }
   header .spacer { flex: 1; }
-  .hbtn { border: none; background: #fff; border-radius: 14px; padding: 8px 12px; font-size: 20px;
+  .hbtn { border: none; background: #fff; border-radius: 16px; padding: 10px 16px; font-size: 26px;
     box-shadow: 0 2px 6px rgba(0,0,0,.12); text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 6px; }
   .hbtn:active { transform: scale(.94); }
+  .hbtn:disabled { opacity: .35; }
 
   #stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 4px 12px; }
   #board { position: relative; background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(0,0,0,.12); overflow: hidden; }
@@ -27,37 +28,43 @@
   #lines { pointer-events: none; }
 
   #panel { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
-  .row { display: flex; gap: 8px; align-items: center; justify-content: center; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
 
-  .tool, .size { border: none; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+  .tool, .size { border: none; background: #fff; border-radius: 999px; padding: 10px 18px; font-size: 22px; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+  .tool { white-space: nowrap; }
   .tool.on, .size.on { background: #333; color: #fff; }
-  .size { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; }
+  .size { flex-shrink: 0; width: 54px; height: 54px; padding: 0; display: grid; place-items: center; }
   .size i { display: block; background: currentColor; border-radius: 50%; }
 
   /* palette */
   .palrow { position: relative; justify-content: center; }
   #palette { display: block; touch-action: none; }
-  .side { position: absolute; top: 0; display: flex; flex-direction: column; gap: 8px; }
+  .side { position: absolute; top: 0; display: flex; flex-direction: column; gap: 10px; }
   .side.left { left: 0; } .side.right { right: 0; }
-  .round { border: none; background: #fff; border-radius: 50%; width: 46px; height: 46px; font-size: 22px; padding: 0;
+  .round { border: none; background: #fff; border-radius: 50%; width: 58px; height: 58px; font-size: 28px; padding: 0;
     box-shadow: 0 2px 6px rgba(0,0,0,.12); display: grid; place-items: center; }
   .round:active { transform: scale(.9); }
-  #brushChip svg { width: 40px; height: 40px; }
+  #brushChip svg { width: 50px; height: 50px; }
   #brushChip.shake { animation: shake .4s; }
-  #recent { display: flex; gap: 8px; justify-content: center; align-items: center; min-height: 34px; flex-wrap: wrap; }
-  #recent:empty { display: none; }
-  #recent .lbl { font-size: 14px; color: #8a6a48; }
-  .swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; padding: 0;
-    box-shadow: 0 2px 6px rgba(0,0,0,.18); }
-  .swatch.on { outline: 3px solid #333; outline-offset: 1px; }
-  .swatch:active { transform: scale(.9); }
+  #pots { min-height: 50px; }
+  #pots:empty { display: none; }
+  #pots .lbl { font-size: 17px; color: #8a6a48; }
+  .potsw { border: none; background: none; padding: 0; width: 48px; height: 48px; border-radius: 12px; }
+  .potsw svg { width: 100%; height: 100%; display: block; }
+  .potsw.on { outline: 3px solid #333; outline-offset: 1px; }
+  .potsw:active { transform: scale(.9); }
+  #pot { position: relative; }
+  #pot svg { width: 46px; height: 46px; }
+  #pot .plus { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: #2a9d4a;
+    color: #fff; font: bold 18px/20px system-ui, sans-serif; border: 2px solid #fff; }
+  #pot.pop { animation: pop .7s; }
   @keyframes shake { 25% { transform: translateX(-6px) rotate(-8deg); } 75% { transform: translateX(6px) rotate(8deg); } }
 
   /* colour goals: mix these for this picture */
-  #goals { gap: 10px; min-height: 40px; }
+  #goals { gap: 12px; min-height: 50px; }
   #goals:empty { display: none; }
-  #goals .lbl { font-size: 15px; color: #8a6a48; }
-  .goal { position: relative; width: 38px; height: 38px; border-radius: 50%; padding: 0; border: 3px dashed #b4834f;
+  #goals .lbl { font-size: 18px; color: #8a6a48; }
+  .goal { position: relative; width: 48px; height: 48px; border-radius: 50%; padding: 0; border: 3px dashed #b4834f;
     background: var(--c); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
   .goal.done { border: 3px solid #fff; }
   .goal.done::after { content: '✓'; position: absolute; right: -7px; bottom: -7px; width: 20px; height: 20px; border-radius: 50%;
@@ -65,10 +72,10 @@
   .goal:active { transform: scale(.9); }
   .goal.pop { animation: pop .7s; }
   @keyframes pop { 30% { transform: scale(1.5) rotate(-12deg); } 60% { transform: scale(.9) rotate(8deg); } }
-  #goalsDone { font-size: 22px; }
+  #goalsDone { font-size: 28px; }
 
   /* little message bubble over the picture */
-  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 66px); z-index: 30; transform: translate(-50%, -10px) scale(.9);
+  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 78px); z-index: 30; transform: translate(-50%, -10px) scale(.9);
     background: #fff; border-radius: 22px; padding: 10px 18px; font-size: 19px; box-shadow: 0 6px 20px rgba(0,0,0,.2);
     display: flex; gap: 8px; align-items: center; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
   #toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -84,13 +91,19 @@
   .pic svg { width: 100%; height: auto; aspect-ratio: 1; }
   .pic.on { outline: 4px solid #333; }
 
+  /* narrow phones: a little smaller so the top bar still fits */
+  @media (max-width: 420px) {
+    .hbtn { padding: 8px 11px; font-size: 22px; }
+    header { gap: 6px; }
+  }
+
   /* sideways phone / tablet / desktop: panel goes on the right */
   @media (orientation: landscape) and (min-width: 560px) {
     #app { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; }
     header { grid-column: 1 / 3; }
     #stage { grid-row: 2; }
     /* wider when the picture is limited by height anyway, so the palette gets that spare room */
-    #panel { grid-row: 2; grid-column: 2; width: clamp(400px, calc(100vw - 100dvh + 40px), 720px); justify-content: center; }
+    #panel { grid-row: 2; grid-column: 2; width: clamp(480px, calc(100vw - 100dvh + 40px), 720px); justify-content: center; }
   }
 </style>
 </head>
@@ -100,7 +113,8 @@
     <a class="hbtn" href="index.html" title="Drawing page">🏠</a>
     <button class="hbtn" id="pickBtn">🖼️ <span id="picName">Pictures</span></button>
     <span class="spacer"></span>
-    <button class="hbtn" id="undo" title="Undo">↩️</button>
+    <button class="hbtn" id="undo" title="Undo" disabled>↩️</button>
+    <button class="hbtn" id="redo" title="Redo" disabled>↪️</button>
     <button class="hbtn" id="save" title="Save picture">💾</button>
   </header>
 
@@ -115,9 +129,9 @@
     <div class="row">
       <button class="tool on" data-tool="fill">🪣 Fill</button>
       <button class="tool" data-tool="brush">🖌️ Brush</button>
-      <button class="size" data-size="6"><i style="width:6px;height:6px"></i></button>
-      <button class="size on" data-size="14"><i style="width:12px;height:12px"></i></button>
-      <button class="size" data-size="30"><i style="width:20px;height:20px"></i></button>
+      <button class="size" data-size="6"><i style="width:8px;height:8px"></i></button>
+      <button class="size on" data-size="14"><i style="width:14px;height:14px"></i></button>
+      <button class="size" data-size="30"><i style="width:26px;height:26px"></i></button>
     </div>
     <div class="row" id="goals"></div>
     <div class="row palrow" id="palrow">
@@ -134,9 +148,10 @@
       <canvas id="palette"></canvas>
       <div class="side right">
         <button class="round" id="wipe" title="Wipe the palette">🧽</button>
+        <button class="round" id="pot" title="Save this colour in a pot"></button>
       </div>
     </div>
-    <div class="row" id="recent"></div>
+    <div class="row" id="pots"></div>
   </section>
 </div>
 
@@ -285,6 +300,14 @@ const PICTURES = {
     <circle cx="120" cy="295" r="32"/><circle cx="120" cy="295" r="13"/>
     <circle cx="300" cy="295" r="32"/><circle cx="300" cy="295" r="13"/>` },
 
+  rainbow: { name: 'Rainbow', svg: `
+    <defs><mask id="rainbowM"><rect width="400" height="400" fill="#fff"/>
+      <path d="M14 312 Q0 290 22 280 Q24 252 52 260 Q70 238 92 262 Q120 264 112 290 Q126 310 104 316 Q62 324 14 312 Z" fill="#000"/><path d="M290 312 Q276 290 298 280 Q300 252 328 260 Q346 238 368 262 Q396 264 388 290 Q402 310 380 316 Q338 324 290 312 Z" fill="#000"/></mask></defs>
+    <g mask="url(#rainbowM)"><path d="M25 290 A175 175 0 0 1 375 290"/><path d="M50 290 A150 150 0 0 1 350 290"/><path d="M75 290 A125 125 0 0 1 325 290"/><path d="M100 290 A100 100 0 0 1 300 290"/><path d="M125 290 A75 75 0 0 1 275 290"/><path d="M150 290 A50 50 0 0 1 250 290"/><path d="M20 290 L380 290"/></g>
+    <path d="M14 312 Q0 290 22 280 Q24 252 52 260 Q70 238 92 262 Q120 264 112 290 Q126 310 104 316 Q62 324 14 312 Z"/><path d="M290 312 Q276 290 298 280 Q300 252 328 260 Q346 238 368 262 Q396 264 388 290 Q402 310 380 316 Q338 324 290 312 Z"/>
+    <path d="M0 345 L400 345"/>
+    <circle cx="340" cy="58" r="26"/><path d="M376 58 L388 58 M365 83 L374 92 M340 94 L340 106 M315 83 L306 92 M304 58 L292 58 M315 33 L306 24 M340 22 L340 10 M365 33 L374 24"/>` },
+
   blank: { name: 'Blank', svg: '' },
 };
 
@@ -301,16 +324,17 @@ const hex = rgb => '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
 const LOG = new Float32Array(256).map((_, v) => Math.log(Math.max(0.002, toLin(v))));
 const fromLog = x => toSrgb(Math.exp(x));
 
-const PAINTS = [   // x, y as fractions of the palette size, round the rim like a real palette
-  { name: 'Black',  rgb: [58, 58, 58],    x: 0.28, y: 0.80 },
-  { name: 'White',  rgb: [255, 255, 255], x: 0.15, y: 0.59 },
-  { name: 'Red',    rgb: [215, 30, 70],   x: 0.17, y: 0.37 },
-  { name: 'Orange', rgb: [245, 130, 30],  x: 0.30, y: 0.24 },
-  { name: 'Yellow', rgb: [250, 215, 30],  x: 0.43, y: 0.20 },
-  { name: 'Green',  rgb: [40, 170, 70],   x: 0.57, y: 0.20 },
-  { name: 'Blue',   rgb: [20, 100, 210],  x: 0.70, y: 0.24 },
-  { name: 'Purple', rgb: [135, 60, 185],  x: 0.83, y: 0.37 },
+// 5 paints in a circle round the middle, so the middle is free for mixing.
+// x, y as fractions of the palette size; angles go clockwise from the top.
+const ringAt = deg => ({ x: 0.5 + 0.335 * Math.cos(deg * Math.PI / 180), y: 0.53 + 0.315 * Math.sin(deg * Math.PI / 180) });
+const PAINTS = [
+  { name: 'Red',    rgb: [215, 30, 70],   ...ringAt(-90) },
+  { name: 'Yellow', rgb: [250, 215, 30],  ...ringAt(-18) },
+  { name: 'White',  rgb: [255, 255, 255], ...ringAt(54) },
+  { name: 'Black',  rgb: [58, 58, 58],    ...ringAt(126) },
+  { name: 'Blue',   rgb: [20, 100, 210],  ...ringAt(198) },
 ];
+const paintByName = n => PAINTS.find(p => p.name === n);
 
 function toLab(rgb) {
   const [r, g, b] = rgb.map(toLin);
@@ -319,74 +343,119 @@ function toLab(rgb) {
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
 
-// To keep it simple there are only 32 colours: the 8 paints plus every half-and-half mix of two of them,
-// leaving out the 4 mixes that look almost the same as another one. Mixing still blends smoothly
-// underneath, but whatever you see (on the palette, on the brush, in the picture) snaps to the nearest of these.
+// ================= the 32 colours =================
+// To keep it simple there are only 32 colours. Each is a recipe you can tap together:
+// one paint, a half-and-half of two, or that mixed half-and-half with one more paint.
+// Mixing blends smoothly underneath (in "true" colours), but whatever you see (palette, brush, picture)
+// snaps to the nearest recipe and is drawn in its "shown" colour.
+// Real mixing of these paints makes muddy orange, green and purple, so those three are shown
+// as nice clean colours, and anything made from them is too.
 const halfMix = (a, b) => a.map((v, k) => fromLog((LOG[v] + LOG[b[k]]) / 2));
-const SKIP_MIXES = ['Red+Yellow', 'Red+Green', 'Red+Blue', 'Orange+Blue'];
-const COLOURS = PAINTS.map(p => p.rgb);
-PAINTS.forEach((a, i) => PAINTS.slice(i + 1).forEach(b => {
-  if (!SKIP_MIXES.includes(a.name + '+' + b.name)) COLOURS.push(halfMix(a.rgb, b.rgb));
-}));
-// nearest colour for every RGB, at 5 bits a channel, so snapping a pixel is one lookup
-const NEAREST = new Uint8Array(32 * 32 * 32);
+const NICE = { 'Red+Yellow': [245, 140, 30], 'Yellow+Blue': [40, 165, 70], 'Red+Blue': [140, 60, 180] };   // in palette order
+// the first two paints of a recipe can go either way round, so keep them in palette order
+const byPalette = (p, q) => PAINTS.indexOf(paintByName(p)) - PAINTS.indexOf(paintByName(q));
+const tidy = names => [...names.slice(0, 2).sort(byPalette), ...names.slice(2)];
+function recipe(names) {
+  names = tidy(names);
+  const [a, b, c] = names.map(paintByName);
+  let t = a.rgb, s = a.rgb;
+  if (b) { t = halfMix(t, b.rgb); s = NICE[a.name + '+' + b.name] || t; }
+  if (c) { t = halfMix(t, c.rgb); s = halfMix(s, c.rgb); }
+  return { names, t, s };
+}
+// goals for each picture, and how to mix them
+const MIXES = {
+  'Orange':   ['Red', 'Yellow'],    'Green': ['Yellow', 'Blue'],   'Purple':   ['Red', 'Blue'],
+  'Pink':     ['Red', 'White'],     'Sky blue': ['Blue', 'White'], 'Grey':     ['Black', 'White'],
+  'Navy':     ['Blue', 'Black'],    'Peach': ['Red', 'Yellow', 'White'], 'Mint': ['Yellow', 'Blue', 'White'],
+  'Lilac':    ['Red', 'Blue', 'White'], 'Lime': ['Yellow', 'Blue', 'Yellow'], 'Teal': ['Yellow', 'Blue', 'Blue'],
+  'Brown':    ['Red', 'Yellow', 'Black'],
+};
+const GOALS = {
+  vase: ['Orange', 'Pink', 'Green'],   shoe: ['Pink', 'Teal', 'Grey'],         house: ['Brown', 'Sky blue', 'Green'],
+  fish: ['Orange', 'Teal', 'Lilac'],   butterfly: ['Purple', 'Lime', 'Peach'], cupcake: ['Pink', 'Brown', 'Mint'],
+  cat: ['Orange', 'Grey', 'Pink'],     car: ['Navy', 'Grey', 'Lime'],          rainbow: ['Orange', 'Green', 'Purple'],
+  blank: ['Pink', 'Sky blue', 'Lime'],
+};
+// every recipe, simplest first; the goals always get in, then the rest unless they look too like one already in
+const COLOURS = [];
 {
-  const labs = COLOURS.map(toLab);
-  for (let i = 0; i < NEAREST.length; i++) {
-    const L = toLab([(i >> 10) * 8 + 4, ((i >> 5) & 31) * 8 + 4, (i & 31) * 8 + 4]);
-    let best = 0, bd = Infinity;
-    labs.forEach((c, k) => { const d = (c[0] - L[0]) ** 2 + (c[1] - L[1]) ** 2 + (c[2] - L[2]) ** 2; if (d < bd) { bd = d; best = k; } });
-    NEAREST[i] = best;
+  const N = PAINTS.map(p => p.name), cands = [];
+  N.forEach(a => cands.push([a]));
+  N.forEach((a, i) => N.slice(i + 1).forEach(b => cands.push([a, b])));
+  const goalRecipes = Object.values(MIXES).map(r => tidy(r).join());
+  N.forEach((a, i) => N.slice(i + 1).forEach(b => N.forEach(c => cands.push([a, b, c]))));
+  const TOO_CLOSE = 20;   // perceptual distance; this leaves 32 colours
+  for (const names of [...cands.filter(n => n.length < 3), ...Object.values(MIXES), ...cands.filter(n => n.length === 3)]) {
+    const r = recipe(names), L = toLab(r.t);
+    if (COLOURS.some(c => c.names.join() === r.names.join())) continue;
+    const isGoal = goalRecipes.includes(r.names.join());
+    if (!isGoal && COLOURS.some(c => Math.hypot(c.lab[0] - L[0], c.lab[1] - L[1], c.lab[2] - L[2]) < TOO_CLOSE)) continue;
+    COLOURS.push({ ...r, lab: L, hex: hex(r.s) });
   }
 }
+// nearest colour for every RGB, at 5 bits a channel, so snapping a pixel is one lookup
+const NEAREST = new Uint8Array(32 * 32 * 32);
+for (let i = 0; i < NEAREST.length; i++) {
+  const L = toLab([(i >> 10) * 8 + 4, ((i >> 5) & 31) * 8 + 4, (i & 31) * 8 + 4]);
+  let best = 0, bd = Infinity;
+  COLOURS.forEach(({ lab: c }, k) => { const d = (c[0] - L[0]) ** 2 + (c[1] - L[1]) ** 2 + (c[2] - L[2]) ** 2; if (d < bd) { bd = d; best = k; } });
+  NEAREST[i] = best;
+}
 const nearestIdx = (r, g, b) => NEAREST[(r >> 3) << 10 | (g >> 3) << 5 | b >> 3];
-const snap = rgb => COLOURS[nearestIdx(rgb[0], rgb[1], rgb[2])];
+const colourOf = rgb => COLOURS[nearestIdx(rgb[0], rgb[1], rgb[2])];
+const colourByHex = h => COLOURS.find(c => c.hex === h);
+const colourByRecipe = names => COLOURS.find(c => c.names.join() === tidy(names).join());
 
-// colour on the brush, as [logR, logG, logB]; null = clean brush. Starts with red so the first tap just works.
-let brush = PAINTS[2].rgb.map(v => LOG[v]);
+// colour on the brush, as true [logR, logG, logB]; null = clean brush. Starts with red so the first tap just works.
+let brush = PAINTS[0].rgb.map(v => LOG[v]);
+const setBrush = col => { brush = col ? col.t.map(v => LOG[v]) : null; showBrush(); renderPalette(); };
 const sameRGB = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
-const brushRGB = () => brush && snap(brush.map(fromLog));
+const brushColour = () => brush && colourOf(brush.map(fromLog));
+const brushRGB = () => brush && brushColour().s;    // the colour you see and paint with
 const tipEl = document.getElementById('tip'), chip = document.getElementById('brushChip');
+const potBtn = document.getElementById('pot');
+
+// a little paint pot, filled with a colour (or empty)
+const potSVG = c => `<svg viewBox="0 0 40 40"><g stroke="#555" stroke-width="2" stroke-linejoin="round">
+  <path d="M7 13 L33 13 L31 35 Q20 38 9 35 Z" fill="#e9eef2"/>
+  ${c ? `<path d="M8.6 20 Q20 23 31.4 20 L30.9 34.2 Q20 37 9.2 34.2 Z" fill="${c}" stroke="none"/>` : ''}
+  <ellipse cx="20" cy="13" rx="14" ry="4" fill="${c || '#fff'}"/></g></svg>`;
+
 function showBrush() {
   const c = brushRGB();
   tipEl.setAttribute('fill', c ? hex(c) : '#fff');
   tipEl.setAttribute('stroke-dasharray', c ? '' : '3 2');
-  recentEl.querySelectorAll('.swatch').forEach(b => b.classList.toggle('on', !!c && b.dataset.c === hex(c)));
+  potBtn.innerHTML = potSVG(c && hex(c)) + '<span class="plus">+</span>';
+  potsEl.querySelectorAll('.potsw').forEach(b => b.classList.toggle('on', !!c && b.dataset.c === hex(c)));
   if (c) checkGoals(c);
 }
 
-// recently used colours, so a mixed colour is easy to get back
-const recentEl = document.getElementById('recent');
-let recent = [];
-function rememberColour(rgb) {
-  const h = hex(rgb);
-  if (recent[0] === h) return;
-  recent = [h, ...recent.filter(x => x !== h)].slice(0, 7);
-  recentEl.innerHTML = '<span class="lbl">Used:</span>' + recent.map(c =>
-    `<button class="swatch" data-c="${c}" style="background:${c}" title="Use this colour again"></button>`).join('');
-  showBrush();
+// ================= saved pots: tap the big pot to keep the brush colour =================
+const potsEl = document.getElementById('pots');
+let pots = [];
+try { pots = (JSON.parse(localStorage.getItem('paint-pots')) || []).filter(colourByHex); } catch { pots = []; }
+function renderPots() {
+  potsEl.innerHTML = pots.length ? '<span class="lbl">My pots:</span>' + pots.map(c =>
+    `<button class="potsw" data-c="${c}" title="Use this colour">${potSVG(c)}</button>`).join('') : '';
 }
-recentEl.addEventListener('click', e => {
-  const c = e.target.dataset && e.target.dataset.c; if (!c) return;
-  brush = [1, 3, 5].map(i => LOG[parseInt(c.slice(i, i + 2), 16)]);
-  showBrush(); renderPalette();
+potBtn.onclick = () => {
+  const c = brushRGB();
+  if (!c) { toast('Dip the brush in a paint first 🖌️'); return; }
+  const h = hex(c);
+  pots = [h, ...pots.filter(x => x !== h)].slice(0, 8);
+  try { localStorage.setItem('paint-pots', JSON.stringify(pots)); } catch {}
+  renderPots(); showBrush();
+  potBtn.classList.remove('pop'); void potBtn.offsetWidth; potBtn.classList.add('pop');
+  toast(`Saved in a pot! ${dot(h)}`, 1400);
+};
+potsEl.addEventListener('click', e => {
+  const b = e.target.closest('.potsw'); if (!b) return;
+  setBrush(colourByHex(b.dataset.c));
 });
+
 // ================= colour goals: mix the colours each picture needs =================
-// Each goal is a half-and-half mix of two paints, so it is one of the 32 colours and can always be made.
-const MIXES = {
-  'Pink':     ['Red', 'White'],    'Sky blue': ['Blue', 'White'],  'Lilac': ['Purple', 'White'],
-  'Grey':     ['Black', 'White'],  'Peach':    ['Orange', 'White'], 'Mint': ['Green', 'White'],
-  'Lime':     ['Yellow', 'Green'], 'Teal':     ['Green', 'Blue'],   'Brown': ['Orange', 'Black'],
-  'Navy':     ['Blue', 'Black'],   'Magenta':  ['Red', 'Purple'],
-};
-const GOALS = {
-  vase: ['Pink', 'Sky blue', 'Lime'],   shoe: ['Pink', 'Teal', 'Grey'],     house: ['Brown', 'Sky blue', 'Grey'],
-  fish: ['Teal', 'Peach', 'Lilac'],     butterfly: ['Lilac', 'Lime', 'Peach'], cupcake: ['Pink', 'Brown', 'Mint'],
-  cat: ['Grey', 'Peach', 'Pink'],       car: ['Navy', 'Grey', 'Lime'],      blank: ['Magenta', 'Mint', 'Navy'],
-};
-const paintByName = n => PAINTS.find(p => p.name === n);
-const mixRGB = name => { const [a, b] = MIXES[name].map(n => paintByName(n).rgb); return halfMix(a, b); };
-const mixLog = name => mixRGB(name).map(v => LOG[v]);
+const goalColour = name => colourByRecipe(MIXES[name]);
 
 const goalsEl = document.getElementById('goals'), toastEl = document.getElementById('toast');
 let goalsMade = {};      // { vase: ['Pink', ...] } — remembered between visits if the browser allows
@@ -404,32 +473,34 @@ function renderGoals() {
   const goals = GOALS[current] || [], made = madeHere();
   if (!goals.length) { goalsEl.innerHTML = ''; return; }
   goalsEl.innerHTML = '<span class="lbl">Mix:</span>' + goals.map(g =>
-    `<button class="goal${made.includes(g) ? ' done' : ''}" data-g="${g}" style="--c:${hex(mixRGB(g))}" title="${g}"></button>`).join('') +
+    `<button class="goal${made.includes(g) ? ' done' : ''}" data-g="${g}" style="--c:${goalColour(g).hex}" title="${g}"></button>`).join('') +
     (goals.every(g => made.includes(g)) ? '<span id="goalsDone">⭐</span>' : '');
 }
 goalsEl.addEventListener('click', e => {
   const g = e.target.dataset && e.target.dataset.g; if (!g) return;
   if (madeHere().includes(g)) {          // already made: put it straight on the brush
-    brush = mixLog(g); showBrush(); renderPalette();
-  } else {                               // not yet: show how to mix it
-    const [a, b] = MIXES[g].map(paintByName);
-    toast(`${dot(hex(a.rgb))} + ${dot(hex(b.rgb))} = ${dot(hex(mixRGB(g)))} ${g}`, 3000);
+    setBrush(goalColour(g));
+  } else {                               // not yet: show how to mix it, step by step
+    const [a, b, c] = MIXES[g], pd = n => dot(hex(paintByName(n).rgb));
+    const step1 = colourByRecipe([a, b]) || recipe([a, b]);
+    toast(c ? `${pd(a)} + ${pd(b)} = ${dot(hex(step1.s))} + ${pd(c)} = ${dot(goalColour(g).hex)} ${g}`
+            : `${pd(a)} + ${pd(b)} = ${dot(goalColour(g).hex)} ${g}`, 3500);
   }
 });
 
 function checkGoals(rgb) {
   const goals = GOALS[current] || [], made = madeHere();
-  const hit = goals.find(g => !made.includes(g) && sameRGB(rgb, mixRGB(g)));
+  const hit = goals.find(g => !made.includes(g) && sameRGB(rgb, goalColour(g).s));
   if (!hit) return;
   made.push(hit);
   try { localStorage.setItem('paint-goals', JSON.stringify(goalsMade)); } catch {}
   renderGoals();
   const el = goalsEl.querySelector(`[data-g="${hit}"]`); if (el) el.classList.add('pop');
   if (goals.every(g => made.includes(g))) {
-    toast(`🎉 You made ${hit}! ${dot(hex(mixRGB(hit)))}`, 1800);
+    toast(`🎉 You made ${hit}! ${dot(goalColour(hit).hex)}`, 1800);
     setTimeout(() => toast(`⭐ You mixed every colour for the ${PICTURES[current].name}! ⭐`, 3200), 1900);
   } else {
-    toast(`🎉 You made ${hit}! ${dot(hex(mixRGB(hit)))}`);
+    toast(`🎉 You made ${hit}! ${dot(goalColour(hit).hex)}`);
   }
 }
 
@@ -448,7 +519,7 @@ function snapMix(x0, y0, x1, y1) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const i = (y * PW + x) * 4;
     if (d[i + 3] < 10) { o[i + 3] = 0; continue; }
-    const c = COLOURS[nearestIdx(d[i], d[i + 1], d[i + 2])];
+    const c = COLOURS[nearestIdx(d[i], d[i + 1], d[i + 2])].s;
     o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = d[i + 3];
   }
   sctx.putImageData(showData, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
@@ -464,11 +535,11 @@ const wellR = () => PH * 0.1;
 const PAL_RATIO = 0.7;   // palette height / width
 
 function layoutPalette() {
-  const avail = palrow.clientWidth - 2 * 50;          // room for the side buttons
+  const avail = palrow.clientWidth - 2 * 62;          // room for the side buttons
   const portrait = !matchMedia('(orientation: landscape) and (min-width: 560px)').matches;
   let w = Math.max(160, Math.min(avail, portrait ? 600 : 700));
   // upright: leave most of the height for the picture; sideways: fill the panel's height
-  const maxH = portrait ? Math.round(innerHeight * 0.4) : innerHeight - 160;
+  const maxH = portrait ? Math.round(innerHeight * 0.4) : Math.max(140, innerHeight - 340);   // sideways: leave room for the bigger buttons
   if (w * PAL_RATIO > maxH) w = Math.round(maxH / PAL_RATIO);
   const h = Math.round(w * PAL_RATIO);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -532,8 +603,9 @@ function renderPalette() {
     pctx.fillStyle = 'rgba(120,80,40,.55)';
     pctx.font = `${Math.round(PH * 0.075)}px "Comic Sans MS", system-ui, sans-serif`;
     pctx.textAlign = 'center';
-    pctx.fillText('Tap a paint, then tap here,', PW * 0.56, PH * 0.52);
-    pctx.fillText('then add another to mix!', PW * 0.56, PH * 0.62);
+    pctx.fillText('Tap a paint,', PW * 0.5, PH * 0.46);
+    pctx.fillText('tap here, then', PW * 0.5, PH * 0.555);
+    pctx.fillText('add another!', PW * 0.5, PH * 0.65);
   }
 }
 
@@ -644,7 +716,7 @@ const cctx = colorC.getContext('2d', { willReadFrequently: true });
 const lctx = linesC.getContext('2d', { willReadFrequently: true });
 let side = 0, W = 0, H = 0, walls = null, current = 'vase', renderToken = 0;
 const saved = {};      // per-picture painting, so switching pictures doesn't lose work
-let undoStack = [];
+let undoStack = [], redoStack = [];
 
 function layout() {
   const r = stage.getBoundingClientRect();
@@ -660,7 +732,7 @@ function layout() {
   W = H = px;
   colorC.width = linesC.width = px; colorC.height = linesC.height = px;
   if (old.width) cctx.drawImage(old, 0, 0, px, px);
-  undoStack = [];
+  undoStack = []; redoStack = []; updateUndoBtns();
   renderLines();
 }
 
@@ -678,13 +750,25 @@ function renderLines() {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDoc(PICTURES[current].svg, W));
 }
 
+const undoBtn = document.getElementById('undo'), redoBtn = document.getElementById('redo');
+function updateUndoBtns() { undoBtn.disabled = !undoStack.length; redoBtn.disabled = !redoStack.length; }
 function pushUndo() {
   undoStack.push(cctx.getImageData(0, 0, W, H));
   if (undoStack.length > 10) undoStack.shift();
+  redoStack = [];          // something new was painted, so there's nothing to redo
+  updateUndoBtns();
 }
-document.getElementById('undo').onclick = () => {
-  const img = undoStack.pop();
-  if (img) cctx.putImageData(img, 0, 0);
+undoBtn.onclick = () => {
+  const img = undoStack.pop(); if (!img) return;
+  redoStack.push(cctx.getImageData(0, 0, W, H));
+  cctx.putImageData(img, 0, 0);
+  updateUndoBtns();
+};
+redoBtn.onclick = () => {
+  const img = redoStack.pop(); if (!img) return;
+  undoStack.push(cctx.getImageData(0, 0, W, H));
+  cctx.putImageData(img, 0, 0);
+  updateUndoBtns();
 };
 
 // ================= tools =================
@@ -710,7 +794,6 @@ colorC.addEventListener('pointerdown', e => {
   const rgb = brushRGB();
   if (!rgb) { nudgeBrush(); return; }   // clean brush: dip it in paint first
   const p = canvasPoint(e);
-  rememberColour(rgb);
   if (tool === 'fill') { fillAt(Math.floor(p.x), Math.floor(p.y), rgb); return; }
   pushUndo();
   drawing = true; last = p; strokeRGB = rgb;
@@ -802,7 +885,7 @@ function choose(key) {
   current = key;
   cctx.clearRect(0, 0, W, H);
   if (saved[key]) cctx.drawImage(saved[key], 0, 0, W, H);
-  undoStack = [];
+  undoStack = []; redoStack = []; updateUndoBtns();
   document.getElementById('picName').textContent = PICTURES[key].name;
   renderGoals();
   renderLines();
@@ -834,6 +917,7 @@ document.getElementById('save').onclick = () => {
 // ================= go =================
 document.getElementById('picName').textContent = PICTURES[current].name;
 renderGoals();
+renderPots();
 showBrush();
 addEventListener('resize', () => { layoutPalette(); layout(); });
 new ResizeObserver(layout).observe(stage);
