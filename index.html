@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Draw Party</title>
 <style>
+  html { touch-action: pan-x pan-y; }   /* scrolling still works; pinch and double-tap zoom don't */
   html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; user-select: none; }
   canvas { position: fixed; inset: 0; touch-action: none; }
   #fx { pointer-events: none; }
@@ -334,6 +335,10 @@ function hideHint() {
   hintHidden = true;
   setTimeout(() => document.getElementById('hint').style.opacity = 0, 1500);
 }
+// no zooming on tablets: block pinch (iOS ignores user-scalable=no) and double-tap zoom
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault());
 </script>
 </body>
 </html>
