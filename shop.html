@@ -16,6 +16,7 @@
     padding: calc(env(safe-area-inset-top) + 8px) 10px 8px; }
   .hbtn { min-width: 52px; height: 52px; border: none; border-radius: 16px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12);
     font-size: 26px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; padding: 0 10px; }
+  @media (max-width: 560px) { #top .hbtn { min-width: 44px; height: 44px; font-size: 22px; padding: 0 6px; } #title { display: none; } #top .starChip { margin-left: auto; } }
   #title { flex: 1; font-size: 26px; font-weight: bold; color: #e2557f; text-shadow: 2px 2px 0 #fff; }
   .starChip { display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 16px; border-radius: 999px; background: #fff;
     box-shadow: 0 2px 6px rgba(0,0,0,.12); font: bold 24px "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; color: #4a3426; text-decoration: none; flex: none; }
@@ -27,7 +28,7 @@
   #awning { display: block; width: 100%; height: 50px; }
   main { max-width: 1100px; margin: 0 auto; padding: 0 14px calc(env(safe-area-inset-bottom) + 30px); }
   .earn { text-align: center; font-size: 18px; margin: 10px 0 4px; }
-  .earn span { display: inline-block; background: #fff; border-radius: 999px; padding: 6px 12px; margin: 4px; box-shadow: 0 2px 5px rgba(0,0,0,.08); }
+  .earn > span { display: inline-block; background: #fff; border-radius: 999px; padding: 6px 12px; margin: 4px; box-shadow: 0 2px 5px rgba(0,0,0,.08); }
   h2 { font-size: 24px; margin: 22px 4px 10px; display: flex; align-items: center; gap: 10px; }
   /* my prizes */
   #shelf { background: #fff; border-radius: 22px; padding: 14px 14px 0; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
@@ -65,6 +66,9 @@
 <body>
 <div id="top">
   <a class="hbtn" href="index.html" title="Drawing page">🏠</a>
+  <a class="hbtn" href="paint.html" title="Colour mixing">🎨</a>
+  <a class="hbtn" href="stickers.html" title="Sticker books">🌈</a>
+  <a class="hbtn" href="icecream.html" title="Ice cream maker">🍦</a>
   <div id="title">Star Shop</div>
   <span class="starChip" id="starChip"><span class="emoji">⭐</span><b>0</b></span>
 </div>

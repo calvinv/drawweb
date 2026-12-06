@@ -333,7 +333,8 @@ const nope = () => { tone(260, 0.18, 'square', 0, 0.08); tone(200, 0.25, 'square
 const $ = id => document.getElementById(id);
 const shop = $('shop'), custEl = $('cust'), bubble = $('bubble'), buildEl = $('build');
 let look = null, order = null, build = { holder: null, scoops: [], top: null }, busy = true;
-let served = 0;
+let served = 0, earnedHere = 0;
+const SHOP_AFTER = 10;   // after this many stars in one go, it's off to the Star Shop
 
 // harder orders as more customers are happy
 function newOrder() {
@@ -398,6 +399,9 @@ function serve() {
     return;
   }
   busy = true;
+  const earned = build.scoops.length + (build.top ? 1 : 0);
+  earnedHere += earned;
+  const shopTime = earnedHere >= SHOP_AFTER;
   // hand it over
   const c = custEl.getBoundingClientRect(), b = buildEl.getBoundingClientRect();
   buildEl.style.transform = `translate(${c.left + c.width * 0.6 - b.left - b.width / 2}px, ${c.top + c.height * 0.45 - b.top - b.height / 2}px) scale(.5)`;
@@ -405,12 +409,20 @@ function serve() {
   bubble.classList.add('hide');
   setTimeout(() => {
     yay(); drawCustomer('happy'); custEl.classList.add('hop');
-    served++; STARS.add(build.scoops.length + (build.top ? 1 : 0), { x: c.left + c.width / 2, y: c.top });
+    served++; STARS.add(earned, { x: c.left + c.width / 2, y: c.top });
     for (let i = 0; i < 5; i++) setTimeout(() => floaty(pickOne(['💖', '⭐', '😋', '💕', '✨']), c), i * 140);
-    if (served % 5 === 0) celebrate();
+    if (served % 5 === 0 && !shopTime) celebrate();
   }, 600);
   setTimeout(() => { custEl.classList.remove('hop'); custEl.classList.add('walk', 'away'); }, 2000);
+  if (shopTime) { setTimeout(goToShop, 2600); return; }
   setTimeout(() => { custEl.classList.remove('walk'); nextCustomer(); }, served % 5 === 4 ? 4200 : 3000);
+}
+function goToShop() {
+  const banner = $('banner');
+  banner.innerHTML = `<span class="emoji">⭐</span> ${earnedHere} stars! <span class="emoji">⭐</span><br>Off to the Star Shop! <span class="emoji">🛍️</span>`;
+  banner.classList.add('show');
+  [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', i * 0.12));
+  setTimeout(() => { location.href = 'shop.html'; }, 3000);
 }
 function floaty(ch, near) {
   const s = shop.getBoundingClientRect(), el = document.createElement('div');
