@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Ice Cream Maker</title>
+<style>
+  html { touch-action: pan-x pan-y; }   /* scrolling still works; pinch and double-tap zoom don't */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff4e0; color: #4a3426;
+    font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  button { font-family: inherit; }
+  .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #top { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff4e0; z-index: 5; }
+  .hbtn { min-width: 52px; height: 52px; border: none; border-radius: 16px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    font-size: 26px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; cursor: pointer; padding: 0 10px; }
+  .hbtn:active { transform: scale(.94); }
+  #title { flex: 1; font-size: 24px; font-weight: bold; color: #e2557f; text-shadow: 2px 2px 0 #fff; }
+  #stars { font-size: 26px; font-weight: bold; background: #fff; border-radius: 999px; padding: 6px 16px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+  #stars.bump { animation: bump .5s; }
+  @keyframes bump { 40% { transform: scale(1.35); } }
+
+  /* the shop */
+  #shop { flex: 1; position: relative; overflow: hidden; min-height: 0;
+    background: repeating-linear-gradient(90deg, #ffe3ee 0 46px, #fff6fa 46px 92px); }
+  #awning { position: absolute; left: 0; top: 0; width: 100%; height: 54px; z-index: 1; }
+  #counter { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; z-index: 3;
+    background: linear-gradient(#ffb0cb 0 14px, #c97b4f 14px 22px, #a7613b 22px); border-top: 5px solid #4a3426; }
+  #counter::after { content: ''; position: absolute; left: 0; right: 0; top: 34px; bottom: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 60px, rgba(0,0,0,.08) 60px 64px); }
+  #cust { position: absolute; z-index: 2; transition: transform .9s ease-in-out; cursor: pointer; }
+  #cust.away { transform: translateX(-160%); }
+  #cust svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  #cust.walk svg { animation: bob .3s infinite alternate; }
+  #cust.shake svg { animation: shake .45s; }
+  #cust.hop svg { animation: hop .5s 2; }
+  @keyframes bob { to { transform: translateY(-6%); } }
+  @keyframes shake { 20% { transform: rotate(-6deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); } }
+  @keyframes hop { 50% { transform: translateY(-14%); } }
+  #bubble { position: absolute; z-index: 4; background: #fff; border: 5px solid #4a3426; border-radius: 28px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; transform-origin: 0 100%; transition: transform .3s cubic-bezier(.3, 1.6, .6, 1); }
+  #bubble.hide { transform: scale(0); }
+  #bubble.pulse { animation: pulse .5s 2; }
+  @keyframes pulse { 50% { transform: scale(1.12); } }
+  #bubble::before { content: ''; position: absolute; left: -26px; bottom: 18%; border: 13px solid transparent; border-right: 18px solid #4a3426; border-left: 0; }
+  #bubble::after { content: ''; position: absolute; left: -17px; bottom: calc(18% + 4px); border: 9px solid transparent; border-right: 13px solid #fff; border-left: 0; }
+  #bubble svg { height: 92%; width: auto; display: block; }
+  #build { position: absolute; z-index: 4; transition: transform .6s ease-in, opacity .6s; }
+  #build svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  #build.fly { opacity: 0; }
+  .plop { animation: plop .35s cubic-bezier(.3, 1.5, .6, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes plop { 0% { transform: translateY(-80%) scale(.8, 1.2); } 70% { transform: translateY(0) scale(1.15, .85); } 100% { transform: none; } }
+  .fx { position: absolute; z-index: 6; pointer-events: none; font-size: 38px; animation: floatUp 1.4s ease-out forwards; }
+  @keyframes floatUp { 0% { transform: translateY(0) scale(.5); opacity: 0; } 15% { opacity: 1; transform: translateY(-20px) scale(1.1); } 100% { transform: translateY(-180px) scale(1); opacity: 0; } }
+  .confetti { position: absolute; z-index: 7; top: -20px; width: 12px; height: 18px; border-radius: 3px; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  #banner { position: absolute; left: 50%; top: 40%; z-index: 8; transform: translate(-50%, -50%) scale(0); background: #fff; border: 6px solid #4a3426;
+    border-radius: 30px; padding: 16px 28px; font-size: 34px; font-weight: bold; color: #e2557f; text-align: center; pointer-events: none;
+    transition: transform .4s cubic-bezier(.3, 1.6, .6, 1); white-space: nowrap; }
+  #banner.show { transform: translate(-50%, -50%) scale(1); }
+
+  /* the buttons */
+  #panel { background: #ffd9a8; border-top: 5px solid #4a3426; padding: 10px 8px 12px; display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; align-items: center; }
+  .group { display: flex; gap: 8px; background: rgba(255,255,255,.45); padding: 6px; border-radius: 22px; }
+  .pick { width: 72px; height: 72px; border: 4px solid #4a3426; border-radius: 20px; background: #fff; padding: 4px; cursor: pointer; box-shadow: 0 4px 0 #4a3426; }
+  .pick:active { transform: translateY(3px); box-shadow: 0 1px 0 #4a3426; }
+  .pick svg { width: 100%; height: 100%; display: block; }
+  .pick.on { background: #fff3a0; }
+  .pick.wiggle { animation: shake .5s; }
+  #serve { height: 72px; padding: 0 22px; border: 4px solid #2f6d2a; border-radius: 999px; background: #6fd35a; color: #fff; font-size: 30px; font-weight: bold;
+    box-shadow: 0 5px 0 #2f6d2a; cursor: pointer; text-shadow: 2px 2px 0 #2f6d2a; display: flex; align-items: center; gap: 6px; }
+  #serve:active { transform: translateY(4px); box-shadow: 0 1px 0 #2f6d2a; }
+  #bin { font-size: 36px; display: flex; align-items: center; justify-content: center; }
+  @media (max-width: 560px) { .pick { width: 52px; height: 52px; border-radius: 14px; border-width: 3px; } .group { gap: 6px; padding: 5px; } #panel { gap: 8px 10px; } #serve { height: 60px; font-size: 26px; } #title { font-size: 19px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <a class="hbtn" href="index.html" title="Drawing page">🏠</a>
+    <div id="title">Ice Cream Maker</div>
+    <div id="stars"><span class="emoji">⭐</span> <span id="starN">0</span></div>
+  </div>
+  <div id="shop">
+    <svg id="awning" viewBox="0 0 800 54" preserveAspectRatio="none"></svg>
+    <div id="cust" class="away"></div>
+    <div id="bubble" class="hide"></div>
+    <div id="build"></div>
+    <div id="counter"></div>
+    <div id="banner"></div>
+  </div>
+  <div id="panel">
+    <div class="group" id="holders"></div>
+    <div class="group" id="flavours"></div>
+    <div class="group" id="toppings"></div>
+    <div class="group"><button class="pick emoji" id="bin" title="Start again">🗑️</button></div>
+    <button id="serve" title="Give it to the customer"><span class="emoji">🛎️</span> Serve</button>
+  </div>
+</div>
+
+<script>
+// ================= drawing: ice creams =================
+const INK = '#4a3426';
+const FLAVOURS = {
+  vanilla:    { c: '#fff1c9', d: '#f0d98f', name: 'Vanilla' },
+  strawberry: { c: '#ff9fc6', d: '#f0699f', name: 'Strawberry', bits: '#e2386f' },
+  chocolate:  { c: '#9b5b3a', d: '#7a4127', name: 'Chocolate' },
+  mint:       { c: '#a6f0c8', d: '#6fd6a0', name: 'Mint', bits: '#5b3420' },
+  blueberry:  { c: '#a9bdff', d: '#7b93f2', name: 'Blueberry', bits: '#4a5fc0' },
+  orange:     { c: '#ffb36b', d: '#f08a3a', name: 'Orange' },
+};
+const SPRINKLE_COLOURS = ['#ff4d6d', '#ffd60a', '#3a86ff', '#4cc967', '#9b5de5', '#fff'];
+
+// a scoop: round top, wavy bottom, a drip, a shine
+function scoop(cx, cy, r, f, cls = '') {
+  const F = FLAVOURS[f], y = cy + r * 0.18, w = 2 * r / 4;
+  let d = `M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy} L${cx + r} ${y}`;
+  for (let i = 1; i <= 4; i++) d += ` A${w / 2} ${w / 2 * 0.95} 0 0 1 ${cx + r - i * w} ${y}`;
+  d += ' Z';
+  let bits = '';
+  if (F.bits) {   // chips or seeds
+    const spots = [[-0.45, -0.25], [0.1, -0.5], [0.5, -0.1], [-0.1, 0.05], [0.35, -0.55], [-0.6, -0.05]];
+    bits = spots.map(([a, b], i) => f === 'mint'
+      ? `<rect x="${cx + a * r - 4}" y="${cy + b * r - 3}" width="8" height="6" rx="2" fill="${F.bits}" transform="rotate(${i * 37} ${cx + a * r} ${cy + b * r})"/>`
+      : `<ellipse cx="${cx + a * r}" cy="${cy + b * r}" rx="2.6" ry="3.6" fill="${F.bits}"/>`).join('');
+  }
+  return `<g class="${cls}"><path d="${d}" fill="${F.c}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M${cx - r * 0.3} ${y + 2} q0 ${r * 0.32} ${r * 0.11} ${r * 0.32} q${r * 0.11} 0 ${r * 0.11} -${r * 0.32}" fill="${F.c}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M${cx - r * 0.31} ${y - 1} h${r * 0.24}" stroke="${F.c}" stroke-width="5"/>
+    <path d="M${cx - r * 0.95} ${y - 2} Q${cx} ${y + r * 0.08} ${cx + r * 0.95} ${y - 2}" fill="none" stroke="${F.d}" stroke-width="4" opacity=".7"/>
+    ${bits}<ellipse cx="${cx - r * 0.42}" cy="${cy - r * 0.5}" rx="${r * 0.2}" ry="${r * 0.12}" fill="#fff" opacity=".75" transform="rotate(-30 ${cx - r * 0.42} ${cy - r * 0.5})"/></g>`;
+}
+function cone(id) {
+  return `<defs><clipPath id="${id}"><polygon points="56,160 144,160 100,292"/></clipPath></defs>
+    <polygon points="56,160 144,160 100,292" fill="#f5bb64" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <g clip-path="url(#${id})" stroke="#c98634" stroke-width="4">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${20 + i * 22} 140 l120 160"/><path d="M${180 - i * 22} 140 l-120 160"/>`).join('')}</g>
+    <polygon points="56,160 144,160 100,292" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+}
+function cup(id) {
+  return `<defs><clipPath id="${id}"><path d="M46 178 L154 178 L138 286 Q100 294 62 286 Z"/></clipPath></defs>
+    <path d="M46 178 L154 178 L138 286 Q100 294 62 286 Z" fill="#ff7fb0"/>
+    <g clip-path="url(#${id})" fill="#fff">${[0, 1, 2, 3].map(i => `<polygon points="${58 + i * 26},170 ${70 + i * 26},170 ${76 + i * 22},300 ${66 + i * 22},300"/>`).join('')}</g>
+    <path d="M46 178 L154 178 L138 286 Q100 294 62 286 Z" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="40" y="166" width="120" height="20" rx="10" fill="#ff5c9a" stroke="${INK}" stroke-width="5"/>`;
+}
+function topping(t, cx, cy, r) {
+  if (t === 'cherry') {
+    return `<path d="M${cx + 4} ${cy - r - 18} q6 -22 22 -26" fill="none" stroke="#3f8f2f" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="${cx + 2}" cy="${cy - r - 6}" r="15" fill="#e8243c" stroke="${INK}" stroke-width="5"/>
+      <ellipse cx="${cx - 4}" cy="${cy - r - 11}" rx="4" ry="3" fill="#fff" opacity=".8"/>`;
+  }
+  if (t === 'sprinkles') {
+    const spots = [[-0.55, -0.35, 30], [-0.2, -0.75, -40], [0.2, -0.55, 70], [0.55, -0.35, -20], [-0.05, -0.25, 10], [0.35, -0.8, 50], [-0.5, -0.65, 80], [0.65, -0.65, -60], [0.05, -0.95, 20]];
+    return spots.map(([a, b, rot], i) => `<rect x="${cx + a * r - 6}" y="${cy + b * r - 2.5}" width="12" height="5" rx="2.5" fill="${SPRINKLE_COLOURS[i % SPRINKLE_COLOURS.length]}" stroke="${INK}" stroke-width="1.5" transform="rotate(${rot} ${cx + a * r} ${cy + b * r})"/>`).join('');
+  }
+  return '';
+}
+let uid = 0;
+// o = { holder: 'cone' | 'cup' | null, scoops: [flavour, ...], top: null | 'sprinkles' | 'cherry' }
+function iceCream(o, { plopLast = false, ghost = true, view = '0 0 200 300' } = {}) {
+  const id = 'ic' + (uid++);
+  const R = 44, base = o.holder === 'cup' ? 160 : 148, step = 50;
+  const yAt = i => base - i * step;
+  let back = '', front = '';
+  if (o.holder === 'cone') back = cone(id);
+  if (o.holder === 'cup') front = cup(id);
+  if (!o.holder && ghost) back = `<polygon points="56,160 144,160 100,292" fill="none" stroke="#c9a98f" stroke-width="5" stroke-dasharray="12 10" stroke-linejoin="round"/>`;
+  const sc = o.scoops.map((f, i) => scoop(100, yAt(i), R, f, plopLast && i === o.scoops.length - 1 ? 'plop' : '')).join('');
+  const n = o.scoops.length;
+  const tp = n && o.top ? `<g class="${plopLast && o.topNew ? 'plop' : ''}">${topping(o.top, 100, yAt(n - 1), R)}</g>` : '';
+  return `<svg viewBox="${view}" xmlns="http://www.w3.org/2000/svg">${back}${sc}${front}${tp}</svg>`;
+}
+
+// ================= drawing: customers =================
+const SKIN = ['#ffd7b5', '#f1b98c', '#c98d5e', '#8d5a3b', '#f7c9a3'];
+const KINDS = {
+  bear:    { colours: ['#b97a4e', '#8a5a3a', '#e3b07a'] },
+  cat:     { colours: ['#ffb057', '#9a9aa8', '#f4f1ea', '#5b5b66'] },
+  bunny:   { colours: ['#f4f1ea', '#d8c3b0', '#bfbfcc'] },
+  frog:    { colours: ['#7ad65a', '#5cc28a'] },
+  pig:     { colours: ['#ffb3c6'] },
+  penguin: { colours: ['#3a3f5c'] },
+  kid:     { colours: SKIN },
+};
+const SHIRTS = ['#3a86ff', '#ff4d6d', '#ffd60a', '#9b5de5', '#2ec4b6', '#ff9f1c', '#6fd35a'];
+const HAIR = ['#3b2414', '#7a4a22', '#e8b84a', '#d8582a', '#1d1d2a'];
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+
+function newLook(prev) {
+  let kind;
+  do { kind = pickOne(Object.keys(KINDS)); } while (prev && kind === prev.kind && Math.random() < 0.8);
+  return { kind, colour: pickOne(KINDS[kind].colours), shirt: pickOne(SHIRTS), hair: pickOne(HAIR), style: Math.floor(Math.random() * 3),
+    acc: pickOne(['none', 'bow', 'hat', 'flower', 'none', 'glasses']) };
+}
+function lighter(hex, k = 0.45) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (255 - v) * k));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+// the customer, 200 wide x 230 tall; mood: wait | happy | oops
+function customer(L, mood) {
+  const S = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+  const c = L.colour, pale = lighter(c);
+  let ears = '', face = '', extra = '', headFill = c;
+  let eyeY = 104, eyeDX = 24;
+  switch (L.kind) {
+    case 'bear':
+      ears = `<circle cx="52" cy="52" r="24" fill="${c}" ${S}/><circle cx="148" cy="52" r="24" fill="${c}" ${S}/><circle cx="52" cy="52" r="11" fill="${pale}"/><circle cx="148" cy="52" r="11" fill="${pale}"/>`;
+      face = `<ellipse cx="100" cy="132" rx="30" ry="22" fill="${pale}" ${S}/><ellipse cx="100" cy="122" rx="10" ry="7" fill="${INK}"/>`;
+      break;
+    case 'cat':
+      ears = `<polygon points="44,74 52,22 92,50" fill="${c}" ${S}/><polygon points="156,74 148,22 108,50" fill="${c}" ${S}/><polygon points="56,60 58,38 78,50" fill="#ffb3c6"/><polygon points="144,60 142,38 122,50" fill="#ffb3c6"/>`;
+      face = `<path d="M93 120 L107 120 L100 128 Z" fill="#ff7fa3" ${S}/>`;
+      extra = `<path d="M60 128 L22 120 M60 136 L22 140 M140 128 L178 120 M140 136 L178 140" ${S} fill="none"/>`;
+      break;
+    case 'bunny':
+      ears = `<ellipse cx="72" cy="22" rx="17" ry="46" fill="${c}" ${S}/><ellipse cx="128" cy="22" rx="17" ry="46" fill="${c}" ${S}/><ellipse cx="72" cy="26" rx="7" ry="32" fill="#ffb3c6"/><ellipse cx="128" cy="26" rx="7" ry="32" fill="#ffb3c6"/>`;
+      face = `<ellipse cx="100" cy="122" rx="8" ry="6" fill="#ff7fa3" ${S}/>`;
+      break;
+    case 'frog':
+      ears = `<circle cx="64" cy="58" r="28" fill="${c}" ${S}/><circle cx="136" cy="58" r="28" fill="${c}" ${S}/><circle cx="64" cy="58" r="17" fill="#fff"/><circle cx="136" cy="58" r="17" fill="#fff"/>`;
+      eyeY = 58; eyeDX = 36;
+      break;
+    case 'pig':
+      ears = `<polygon points="48,70 50,34 84,52" fill="${c}" ${S}/><polygon points="152,70 150,34 116,52" fill="${c}" ${S}/>`;
+      face = `<ellipse cx="100" cy="130" rx="24" ry="17" fill="#ff8fb0" ${S}/><ellipse cx="92" cy="130" rx="4" ry="6" fill="${INK}"/><ellipse cx="108" cy="130" rx="4" ry="6" fill="${INK}"/>`;
+      break;
+    case 'penguin':
+      face = `<path d="M100 76 C70 70 52 96 56 130 C60 160 84 168 100 168 C116 168 140 160 144 130 C148 96 130 70 100 76 Z" fill="#fff"/>
+        <path d="M86 122 L114 122 L100 138 Z" fill="#ffa62b" ${S}/>`;
+      break;
+    case 'kid': {
+      const h = L.hair;
+      if (L.style === 0) ears = `<circle cx="38" cy="96" r="20" fill="${h}" ${S}/><circle cx="162" cy="96" r="20" fill="${h}" ${S}/>`;          // pigtails
+      if (L.style === 1) ears = `<circle cx="100" cy="30" r="24" fill="${h}" ${S}/>`;                                                       // bun
+      extra = `<path d="M40 104 C36 50 70 38 100 38 C130 38 164 50 160 104 C150 82 134 72 118 74 C110 62 88 60 78 72 C64 70 48 84 40 104 Z" fill="${h}" ${S}/>`;
+      face = `<path d="M98 116 Q104 122 98 126" fill="none" ${S}/>`;
+      break;
+    }
+  }
+  // eyes and mouth by mood
+  const ex1 = 100 - eyeDX, ex2 = 100 + eyeDX;
+  let eyes, mouth, brows = '';
+  if (mood === 'happy') {
+    eyes = `<path d="M${ex1 - 10} ${eyeY + 3} Q${ex1} ${eyeY - 10} ${ex1 + 10} ${eyeY + 3} M${ex2 - 10} ${eyeY + 3} Q${ex2} ${eyeY - 10} ${ex2 + 10} ${eyeY + 3}" fill="none" ${S}/>`;
+    mouth = `<path d="M76 142 Q100 176 124 142 Z" fill="#c2334d" ${S}/><path d="M88 156 Q100 150 112 156 Q100 166 88 156 Z" fill="#ff8fa3"/>`;
+  } else if (mood === 'oops') {
+    eyes = `<ellipse cx="${ex1}" cy="${eyeY}" rx="7" ry="9" fill="${INK}"/><ellipse cx="${ex2}" cy="${eyeY}" rx="7" ry="9" fill="${INK}"/>`;
+    brows = `<path d="M${ex1 - 12} ${eyeY - 22} L${ex1 + 8} ${eyeY - 16} M${ex2 + 12} ${eyeY - 22} L${ex2 - 8} ${eyeY - 16}" fill="none" ${S}/>`;
+    mouth = `<path d="M80 152 Q88 144 96 152 Q104 160 112 152 Q118 146 122 150" fill="none" ${S}/>`;
+  } else {
+    eyes = `<ellipse cx="${ex1}" cy="${eyeY}" rx="8" ry="11" fill="${INK}"/><ellipse cx="${ex2}" cy="${eyeY}" rx="8" ry="11" fill="${INK}"/>
+      <circle cx="${ex1 + 3}" cy="${eyeY - 4}" r="3" fill="#fff"/><circle cx="${ex2 + 3}" cy="${eyeY - 4}" r="3" fill="#fff"/>`;
+    mouth = `<path d="M84 146 Q100 160 116 146" fill="none" ${S}/>`;
+  }
+  let acc = '';
+  if (L.acc === 'bow') acc = `<path d="M128 46 L106 30 L108 62 Z M128 46 L150 30 L148 62 Z" fill="#ff4d8d" ${S}/><circle cx="128" cy="46" r="7" fill="#ff4d8d" ${S}/>`;
+  if (L.acc === 'hat') acc = `<polygon points="70,48 100,-14 130,48" fill="#ffd60a" ${S}/><circle cx="100" cy="-16" r="9" fill="#ff4d6d" ${S}/><path d="M80 30 L120 30 M88 12 L112 12" stroke="#ff4d6d" stroke-width="6"/>`;
+  if (L.acc === 'flower') acc = `<g ${S}>${[0, 72, 144, 216, 288].map(a => `<circle cx="${60 + 12 * Math.cos(a * Math.PI / 180)}" cy="${46 + 12 * Math.sin(a * Math.PI / 180)}" r="9" fill="#fff"/>`).join('')}<circle cx="60" cy="46" r="7" fill="#ffd60a"/></g>`;
+  if (L.acc === 'glasses' && L.kind !== 'frog') acc = `<g fill="none" ${S}><circle cx="${ex1}" cy="${eyeY}" r="17"/><circle cx="${ex2}" cy="${eyeY}" r="17"/><path d="M${ex1 + 17} ${eyeY} L${ex2 - 17} ${eyeY}"/></g>`;
+  const head = L.kind === 'frog'
+    ? `<ellipse cx="100" cy="112" rx="76" ry="62" fill="${headFill}" ${S}/>`
+    : `<circle cx="100" cy="108" r="66" fill="${headFill}" ${S}/>`;
+  const cheeks = `<ellipse cx="${100 - 46}" cy="136" rx="12" ry="8" fill="#ff7fa3" opacity="${mood === 'happy' ? .8 : .45}"/><ellipse cx="${100 + 46}" cy="136" rx="12" ry="8" fill="#ff7fa3" opacity="${mood === 'happy' ? .8 : .45}"/>`;
+  const body = `<path d="M24 232 Q26 176 100 170 Q174 176 176 232 Z" fill="${L.shirt}" ${S}/><path d="M80 174 Q100 192 120 174" fill="none" ${S}/>`;
+  return `<svg viewBox="0 -30 200 262" xmlns="http://www.w3.org/2000/svg">${body}${ears}${head}${extra}${face}${cheeks}${eyes}${brows}${mouth}${acc}</svg>`;
+}
+
+// ================= sound =================
+let audio;
+function tone(freq, dur = 0.15, type = 'sine', when = 0, vol = 0.18) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + when;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* no sound */ }
+}
+const plopSound = () => { tone(320, 0.12, 'sine'); tone(180, 0.15, 'sine', 0.05); };
+const yay = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', i * 0.09));
+const nope = () => { tone(260, 0.18, 'square', 0, 0.08); tone(200, 0.25, 'square', 0.15, 0.08); };
+
+// ================= the game =================
+const $ = id => document.getElementById(id);
+const shop = $('shop'), custEl = $('cust'), bubble = $('bubble'), buildEl = $('build');
+let look = null, order = null, build = { holder: null, scoops: [], top: null }, busy = true;
+let served = 0, stars = 0;
+try { stars = +localStorage.getItem('icecream-stars') || 0; } catch (e) { stars = 0; }
+$('starN').textContent = stars;
+
+// harder orders as more customers are happy
+function newOrder() {
+  const flav = Object.keys(FLAVOURS);
+  const max = served < 3 ? 1 : served < 8 ? 2 : 3;
+  const n = 1 + Math.floor(Math.random() * max);
+  const scoops = Array.from({ length: n }, () => pickOne(flav));
+  const top = served >= 5 && Math.random() < 0.5 ? pickOne(['sprinkles', 'cherry']) : null;
+  return { holder: pickOne(['cone', 'cup']), scoops, top };
+}
+
+function layout() {
+  const W = shop.clientWidth, H = shop.clientHeight, counterTop = H * 0.76;
+  // customer on the left, standing behind the counter
+  const ch = Math.min(H * 0.66, W * 0.34 * 262 / 200), cw = ch * 200 / 262;
+  Object.assign(custEl.style, { width: cw + 'px', height: ch + 'px', left: W * 0.03 + 'px', top: counterTop - ch * 0.9 + 'px' });
+  // the order bubble next to their head
+  const bh = Math.min(ch * 0.72, H * 0.5), bw = bh * 0.78;
+  Object.assign(bubble.style, { width: bw + 'px', height: bh + 'px', left: W * 0.03 + cw + 26 + 'px', top: Math.max(58, counterTop - ch * 0.9 - bh * 0.1) + 'px' });
+  // the ice cream being made, standing on the counter on the right
+  const ih = Math.min(H * 0.7, W * 0.3 * 300 / 200), iw = ih * 200 / 300;
+  Object.assign(buildEl.style, { width: iw + 'px', height: ih + 'px', left: W * 0.97 - iw + 'px', top: counterTop + 14 - ih * 0.97 + 'px' });
+}
+addEventListener('resize', layout);
+
+function drawCustomer(mood) { custEl.innerHTML = customer(look, mood); }
+function drawBuild(plopLast) { buildEl.innerHTML = iceCream(build, { plopLast }); build.topNew = false; markButtons(); }
+function markButtons() {
+  document.querySelectorAll('[data-holder]').forEach(b => b.classList.toggle('on', b.dataset.holder === build.holder));
+  document.querySelectorAll('[data-top]').forEach(b => b.classList.toggle('on', b.dataset.top === build.top));
+}
+
+function nextCustomer() {
+  busy = true;
+  look = newLook(look); order = newOrder();
+  build = { holder: null, scoops: [], top: null };
+  buildEl.classList.remove('fly'); buildEl.style.transform = '';
+  drawBuild(false);
+  drawCustomer('wait');
+  custEl.style.transition = 'none'; custEl.classList.add('away'); custEl.offsetWidth;   // jump off-screen, then walk in
+  custEl.style.transition = '';
+  custEl.classList.add('walk'); custEl.classList.remove('away');
+  setTimeout(() => {
+    custEl.classList.remove('walk');
+    bubble.innerHTML = iceCream(order, { ghost: false });
+    bubble.classList.remove('hide');
+    tone(880, 0.1, 'sine'); tone(1175, 0.12, 'sine', 0.08);
+    busy = false;
+  }, 950);
+}
+
+const sameScoops = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+function serve() {
+  if (busy) return;
+  if (!build.holder) { wiggle('[data-holder]'); return; }
+  if (!build.scoops.length) { wiggle('[data-flavour]'); return; }
+  const right = build.holder === order.holder && sameScoops(build.scoops, order.scoops) && (build.top || null) === (order.top || null);
+  if (!right) {
+    busy = true; nope();
+    drawCustomer('oops'); custEl.classList.add('shake'); bubble.classList.add('pulse');
+    setTimeout(() => { custEl.classList.remove('shake'); bubble.classList.remove('pulse'); drawCustomer('wait'); busy = false; }, 1100);
+    return;
+  }
+  busy = true;
+  // hand it over
+  const c = custEl.getBoundingClientRect(), b = buildEl.getBoundingClientRect();
+  buildEl.style.transform = `translate(${c.left + c.width * 0.6 - b.left - b.width / 2}px, ${c.top + c.height * 0.45 - b.top - b.height / 2}px) scale(.5)`;
+  buildEl.classList.add('fly');
+  bubble.classList.add('hide');
+  setTimeout(() => {
+    yay(); drawCustomer('happy'); custEl.classList.add('hop');
+    served++; stars += build.scoops.length + (build.top ? 1 : 0);
+    try { localStorage.setItem('icecream-stars', stars); } catch (e) { /* fine */ }
+    $('starN').textContent = stars; const s = $('stars'); s.classList.remove('bump'); s.offsetWidth; s.classList.add('bump');
+    for (let i = 0; i < 5; i++) setTimeout(() => floaty(pickOne(['💖', '⭐', '😋', '💕', '✨']), c), i * 140);
+    if (served % 5 === 0) celebrate();
+  }, 600);
+  setTimeout(() => { custEl.classList.remove('hop'); custEl.classList.add('walk', 'away'); }, 2000);
+  setTimeout(() => { custEl.classList.remove('walk'); nextCustomer(); }, served % 5 === 4 ? 4200 : 3000);
+}
+function floaty(ch, near) {
+  const s = shop.getBoundingClientRect(), el = document.createElement('div');
+  el.className = 'fx emoji'; el.textContent = ch;
+  el.style.left = near.left - s.left + near.width * (0.2 + Math.random() * 0.6) + 'px';
+  el.style.top = near.top - s.top + near.height * 0.2 + 'px';
+  shop.appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+function celebrate() {
+  const banner = $('banner');
+  banner.innerHTML = `<span class="emoji">🎉</span> ${served} happy customers! <span class="emoji">🍦</span>`;
+  banner.classList.add('show');
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = pickOne(SPRINKLE_COLOURS.slice(0, 5));
+    p.style.animationDuration = 1.6 + Math.random() * 1.6 + 's';
+    p.style.animationDelay = Math.random() * 0.5 + 's';
+    shop.appendChild(p); setTimeout(() => p.remove(), 3800);
+  }
+  [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.4 + i * 0.12));
+  setTimeout(() => banner.classList.remove('show'), 2600);
+}
+function wiggle(sel) {
+  nope();
+  document.querySelectorAll(sel).forEach(b => { b.classList.remove('wiggle'); b.offsetWidth; b.classList.add('wiggle'); });
+}
+
+// ---------- buttons ----------
+function addButton(group, html, data, onTap, title) {
+  const b = document.createElement('button');
+  b.className = 'pick'; b.innerHTML = html; b.title = title;
+  Object.assign(b.dataset, data);
+  b.onclick = () => { if (!busy) onTap(); };
+  $(group).appendChild(b);
+}
+addButton('holders', iceCream({ holder: 'cone', scoops: [] }, { view: '30 150 140 150' }), { holder: 'cone' }, () => { build.holder = 'cone'; plopSound(); drawBuild(false); }, 'Cone');
+addButton('holders', iceCream({ holder: 'cup', scoops: [] }, { view: '30 150 140 150' }), { holder: 'cup' }, () => { build.holder = 'cup'; plopSound(); drawBuild(false); }, 'Cup');
+for (const [f, F] of Object.entries(FLAVOURS)) {
+  // a tub of ice cream
+  const tub = `<svg viewBox="0 0 100 100"><path d="M18 52 L82 52 L74 92 L26 92 Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M14 54 C14 22 86 22 86 54 Z" fill="${F.c}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="12" y="48" width="76" height="12" rx="6" fill="${F.d}" stroke="${INK}" stroke-width="5"/>
+    <ellipse cx="36" cy="36" rx="8" ry="5" fill="#fff" opacity=".7"/></svg>`;
+  addButton('flavours', tub, { flavour: f }, () => {
+    if (!build.holder) { wiggle('[data-holder]'); return; }
+    if (build.scoops.length >= 3) { wiggle('#bin'); return; }
+    build.scoops.push(f); plopSound(); drawBuild(true);
+  }, F.name);
+}
+const topIcon = t => `<svg viewBox="0 0 100 100">${t === 'cherry'
+  ? `<path d="M52 40 q6 -24 26 -28" fill="none" stroke="#3f8f2f" stroke-width="6" stroke-linecap="round"/><circle cx="48" cy="60" r="24" fill="#e8243c" stroke="${INK}" stroke-width="5"/><ellipse cx="40" cy="52" rx="6" ry="4" fill="#fff" opacity=".8"/>`
+  : [[25, 30, 30], [60, 22, -40], [45, 50, 70], [75, 55, -20], [30, 70, 10], [62, 80, 50], [20, 50, 80]].map(([x, y, r], i) => `<rect x="${x - 10}" y="${y - 4}" width="20" height="8" rx="4" fill="${SPRINKLE_COLOURS[i % 5]}" stroke="${INK}" stroke-width="2" transform="rotate(${r} ${x} ${y})"/>`).join('')}</svg>`;
+for (const t of ['sprinkles', 'cherry']) {
+  addButton('toppings', topIcon(t), { top: t }, () => {
+    if (!build.scoops.length) { wiggle('[data-flavour]'); return; }
+    build.top = build.top === t ? null : t; build.topNew = !!build.top; plopSound(); drawBuild(true);
+  }, t === 'cherry' ? 'Cherry' : 'Sprinkles');
+}
+$('bin').onclick = () => { if (busy) return; build = { holder: null, scoops: [], top: null }; tone(200, 0.2, 'triangle'); drawBuild(false); };
+$('serve').onclick = serve;
+custEl.onclick = serve;
+
+// the stripy awning
+$('awning').innerHTML = Array.from({ length: 16 }, (_, i) => `<path d="M${i * 50} 0 L${i * 50 + 50} 0 L${i * 50 + 50} 34 A25 18 0 0 1 ${i * 50} 34 Z" fill="${i % 2 ? '#fff' : '#ff6f9f'}" stroke="${INK}" stroke-width="3"/>`).join('');
+
+layout();
+nextCustomer();
+
+// no zooming on tablets: block pinch (iOS ignores user-scalable=no) and double-tap zoom
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault());
+</script>
+</body>
+</html>
