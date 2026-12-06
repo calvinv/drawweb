@@ -19,9 +19,13 @@
     font-size: 26px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; cursor: pointer; padding: 0 10px; }
   .hbtn:active { transform: scale(.94); }
   #title { flex: 1; font-size: 24px; font-weight: bold; color: #e2557f; text-shadow: 2px 2px 0 #fff; }
-  #stars { font-size: 26px; font-weight: bold; background: #fff; border-radius: 999px; padding: 6px 16px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-  #stars.bump { animation: bump .5s; }
-  @keyframes bump { 40% { transform: scale(1.35); } }
+  .starChip { display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 16px; border-radius: 999px; background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.12); font: bold 24px "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; color: #4a3426; text-decoration: none; flex: none; }
+  .starChip.bump { animation: starBump .5s; }
+  @keyframes starBump { 40% { transform: scale(1.3); } }
+  .starPlus { position: fixed; z-index: 60; width: 68px; text-align: center; font: bold 26px "Comic Sans MS", system-ui, sans-serif; color: #f5a400;
+    text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff; pointer-events: none; animation: starPlus 1.2s ease-out forwards; }
+  @keyframes starPlus { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-60px); } }
 
   /* the shop */
   #shop { flex: 1; position: relative; overflow: hidden; min-height: 0;
@@ -78,11 +82,13 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rainbowScoop" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ff7a7a"/><stop offset=".2" stop-color="#ffb36b"/><stop offset=".4" stop-color="#fff08a"/><stop offset=".6" stop-color="#9ff0a0"/><stop offset=".8" stop-color="#9fc4ff"/><stop offset="1" stop-color="#d4a6ff"/></linearGradient></defs></svg>
 <div id="app">
   <div id="top">
     <a class="hbtn" href="index.html" title="Drawing page">🏠</a>
     <div id="title">Ice Cream Maker</div>
-    <div id="stars"><span class="emoji">⭐</span> <span id="starN">0</span></div>
+    <a class="starChip" id="starChip" href="shop.html" title="Star shop"><span class="emoji">⭐</span><b>0</b></a>
   </div>
   <div id="shop">
     <svg id="awning" viewBox="0 0 800 54" preserveAspectRatio="none"></svg>
@@ -102,6 +108,30 @@
 </div>
 
 <script>
+// ================= stars: shared by all the games, saved on this device =================
+const STARS = {
+  get() { try { return Math.max(0, parseInt(localStorage.getItem('stars'), 10) || 0); } catch (e) { return 0; } },
+  set(v) { try { localStorage.setItem('stars', String(Math.max(0, v))); } catch (e) { /* storage off */ } STARS.show(); },
+  add(n, at) { STARS.set(STARS.get() + n); STARS.plus(n, at); },
+  owned() { try { const a = JSON.parse(localStorage.getItem('shop-owned')); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
+  owns(id) { return STARS.owned().includes(id); },
+  show() { const c = document.getElementById('starChip'); if (c) c.querySelector('b').textContent = STARS.get(); },
+  plus(n, at) {   // "+1 ⭐" floats up from `at` (a point on screen) or from the counter, and the counter bumps
+    const c = document.getElementById('starChip');
+    if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+    const r = c ? c.getBoundingClientRect() : { left: innerWidth / 2, top: 40, width: 0, height: 0 };
+    const el = document.createElement('div');
+    el.className = 'starPlus'; el.textContent = '+' + n + ' ⭐';
+    el.style.left = (at ? at.x : r.left + r.width / 2) - 34 + 'px';
+    el.style.top = (at ? at.y - 20 : r.top + r.height) + 'px';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+  },
+};
+addEventListener('storage', e => { if (e.key === 'stars') STARS.show(); });
+addEventListener('pageshow', () => STARS.show());
+STARS.show();
+// stars used to be kept just for this game: move them into the shared stars once
+try { const old = parseInt(localStorage.getItem('icecream-stars'), 10); if (old > 0) STARS.set(STARS.get() + old); localStorage.removeItem('icecream-stars'); } catch (e) { /* fine */ }
 // ================= drawing: ice creams =================
 const INK = '#4a3426';
 const FLAVOURS = {
@@ -111,7 +141,12 @@ const FLAVOURS = {
   mint:       { c: '#a6f0c8', d: '#6fd6a0', name: 'Mint', bits: '#5b3420' },
   blueberry:  { c: '#a9bdff', d: '#7b93f2', name: 'Blueberry', bits: '#4a5fc0' },
   orange:     { c: '#ffb36b', d: '#f08a3a', name: 'Orange' },
+  bubblegum:  { c: '#ff8de0', d: '#e05cc0', name: 'Bubblegum', bits: '#7fd8ff', shop: 'ice-bubblegum' },
+  rainbow:    { c: 'url(#rainbowScoop)', d: '#c58cff', name: 'Rainbow', shop: 'ice-rainbow' },
 };
+// flavours and toppings from the Star Shop only show up once they're bought
+const FLAVOURS_ON = Object.keys(FLAVOURS).filter(f => !FLAVOURS[f].shop || STARS.owns(FLAVOURS[f].shop));
+const TOPPINGS_ON = [['sprinkles'], ['cherry'], ['sauce', 'top-sauce'], ['wafer', 'top-wafer']].filter(([, id]) => !id || STARS.owns(id)).map(([t]) => t);
 const SPRINKLE_COLOURS = ['#ff4d6d', '#ffd60a', '#3a86ff', '#4cc967', '#9b5de5', '#fff'];
 
 // a scoop: round top, wavy bottom, a drip, a shine
@@ -151,6 +186,17 @@ function topping(t, cx, cy, r) {
     return `<path d="M${cx + 4} ${cy - r - 18} q6 -22 22 -26" fill="none" stroke="#3f8f2f" stroke-width="5" stroke-linecap="round"/>
       <circle cx="${cx + 2}" cy="${cy - r - 6}" r="15" fill="#e8243c" stroke="${INK}" stroke-width="5"/>
       <ellipse cx="${cx - 4}" cy="${cy - r - 11}" rx="4" ry="3" fill="#fff" opacity=".8"/>`;
+  }
+  if (t === 'sauce') {   // chocolate sauce over the top, with drips
+    const y = cy - r * 0.35;
+    return `<path d="M${cx - r * 0.92} ${y} Q${cx - r * 0.7} ${cy - r * 1.02} ${cx} ${cy - r * 1.02} Q${cx + r * 0.7} ${cy - r * 1.02} ${cx + r * 0.92} ${y}
+      Q${cx + r * 0.8} ${y + 22} ${cx + r * 0.62} ${y + 6} Q${cx + r * 0.4} ${y + 30} ${cx + r * 0.2} ${y + 4} Q${cx} ${y + 14} ${cx - r * 0.2} ${y + 2}
+      Q${cx - r * 0.42} ${y + 34} ${cx - r * 0.6} ${y + 6} Q${cx - r * 0.8} ${y + 18} ${cx - r * 0.92} ${y} Z" fill="#6b3a22" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="${cx - r * 0.35}" cy="${cy - r * 0.8}" rx="${r * 0.16}" ry="${r * 0.07}" fill="#fff" opacity=".5"/>`;
+  }
+  if (t === 'wafer') {   // a wafer stick poking out of the top
+    return `<g transform="rotate(18 ${cx + 14} ${cy - r})"><rect x="${cx + 4}" y="${cy - r - 46}" width="22" height="60" rx="4" fill="#f5c26b" stroke="${INK}" stroke-width="4"/>
+      <path d="M${cx + 4} ${cy - r - 26} h22 M${cx + 4} ${cy - r - 8} h22 M${cx + 15} ${cy - r - 46} v60" stroke="#c98634" stroke-width="3"/></g>`;
   }
   if (t === 'sprinkles') {
     const spots = [[-0.55, -0.35, 30], [-0.2, -0.75, -40], [0.2, -0.55, 70], [0.55, -0.35, -20], [-0.05, -0.25, 10], [0.35, -0.8, 50], [-0.5, -0.65, 80], [0.65, -0.65, -60], [0.05, -0.95, 20]];
@@ -287,17 +333,15 @@ const nope = () => { tone(260, 0.18, 'square', 0, 0.08); tone(200, 0.25, 'square
 const $ = id => document.getElementById(id);
 const shop = $('shop'), custEl = $('cust'), bubble = $('bubble'), buildEl = $('build');
 let look = null, order = null, build = { holder: null, scoops: [], top: null }, busy = true;
-let served = 0, stars = 0;
-try { stars = +localStorage.getItem('icecream-stars') || 0; } catch (e) { stars = 0; }
-$('starN').textContent = stars;
+let served = 0;
 
 // harder orders as more customers are happy
 function newOrder() {
-  const flav = Object.keys(FLAVOURS);
+  const flav = FLAVOURS_ON;
   const max = served < 3 ? 1 : served < 8 ? 2 : 3;
   const n = 1 + Math.floor(Math.random() * max);
   const scoops = Array.from({ length: n }, () => pickOne(flav));
-  const top = served >= 5 && Math.random() < 0.5 ? pickOne(['sprinkles', 'cherry']) : null;
+  const top = served >= 5 && Math.random() < 0.5 ? pickOne(TOPPINGS_ON) : null;
   return { holder: pickOne(['cone', 'cup']), scoops, top };
 }
 
@@ -361,9 +405,7 @@ function serve() {
   bubble.classList.add('hide');
   setTimeout(() => {
     yay(); drawCustomer('happy'); custEl.classList.add('hop');
-    served++; stars += build.scoops.length + (build.top ? 1 : 0);
-    try { localStorage.setItem('icecream-stars', stars); } catch (e) { /* fine */ }
-    $('starN').textContent = stars; const s = $('stars'); s.classList.remove('bump'); s.offsetWidth; s.classList.add('bump');
+    served++; STARS.add(build.scoops.length + (build.top ? 1 : 0), { x: c.left + c.width / 2, y: c.top });
     for (let i = 0; i < 5; i++) setTimeout(() => floaty(pickOne(['💖', '⭐', '😋', '💕', '✨']), c), i * 140);
     if (served % 5 === 0) celebrate();
   }, 600);
@@ -408,7 +450,8 @@ function addButton(group, html, data, onTap, title) {
 }
 addButton('holders', iceCream({ holder: 'cone', scoops: [] }, { view: '30 150 140 150' }), { holder: 'cone' }, () => { build.holder = 'cone'; plopSound(); drawBuild(false); }, 'Cone');
 addButton('holders', iceCream({ holder: 'cup', scoops: [] }, { view: '30 150 140 150' }), { holder: 'cup' }, () => { build.holder = 'cup'; plopSound(); drawBuild(false); }, 'Cup');
-for (const [f, F] of Object.entries(FLAVOURS)) {
+for (const f of FLAVOURS_ON) {
+  const F = FLAVOURS[f];
   // a tub of ice cream
   const tub = `<svg viewBox="0 0 100 100"><path d="M18 52 L82 52 L74 92 L26 92 Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
     <path d="M14 54 C14 22 86 22 86 54 Z" fill="${F.c}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
@@ -420,14 +463,18 @@ for (const [f, F] of Object.entries(FLAVOURS)) {
     build.scoops.push(f); plopSound(); drawBuild(true);
   }, F.name);
 }
-const topIcon = t => `<svg viewBox="0 0 100 100">${t === 'cherry'
+const topIcon = t => `<svg viewBox="0 0 100 100">${t === 'sauce'
+  ? `<path d="M20 30 Q50 12 80 30 Q78 52 70 40 Q64 70 56 42 Q50 56 44 42 Q36 76 30 40 Q22 54 20 30 Z" fill="#6b3a22" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`
+  : t === 'wafer'
+  ? `<g transform="rotate(25 50 50)"><rect x="38" y="10" width="26" height="80" rx="5" fill="#f5c26b" stroke="${INK}" stroke-width="5"/><path d="M38 36 h26 M38 62 h26 M51 10 v80" stroke="#c98634" stroke-width="4"/></g>`
+  : t === 'cherry'
   ? `<path d="M52 40 q6 -24 26 -28" fill="none" stroke="#3f8f2f" stroke-width="6" stroke-linecap="round"/><circle cx="48" cy="60" r="24" fill="#e8243c" stroke="${INK}" stroke-width="5"/><ellipse cx="40" cy="52" rx="6" ry="4" fill="#fff" opacity=".8"/>`
   : [[25, 30, 30], [60, 22, -40], [45, 50, 70], [75, 55, -20], [30, 70, 10], [62, 80, 50], [20, 50, 80]].map(([x, y, r], i) => `<rect x="${x - 10}" y="${y - 4}" width="20" height="8" rx="4" fill="${SPRINKLE_COLOURS[i % 5]}" stroke="${INK}" stroke-width="2" transform="rotate(${r} ${x} ${y})"/>`).join('')}</svg>`;
-for (const t of ['sprinkles', 'cherry']) {
+for (const t of TOPPINGS_ON) {
   addButton('toppings', topIcon(t), { top: t }, () => {
     if (!build.scoops.length) { wiggle('[data-flavour]'); return; }
     build.top = build.top === t ? null : t; build.topNew = !!build.top; plopSound(); drawBuild(true);
-  }, t === 'cherry' ? 'Cherry' : 'Sprinkles');
+  }, { cherry: 'Cherry', sprinkles: 'Sprinkles', sauce: 'Chocolate sauce', wafer: 'Wafer' }[t]);
 }
 $('bin').onclick = () => { if (busy) return; build = { holder: null, scoops: [], top: null }; tone(200, 0.2, 'triangle'); drawBuild(false); };
 $('serve').onclick = serve;

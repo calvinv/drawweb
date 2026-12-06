@@ -3,7 +3,7 @@
 # that key can do. It reads a .tar.gz of the pages on stdin, checks them, and swaps them in.
 set -eu
 SITE=/opt/kids/site
-FILES="index.html paint.html stickers.html icecream.html"
+FILES="index.html paint.html stickers.html icecream.html shop.html"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

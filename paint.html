@@ -130,6 +130,14 @@
     #toolbar { flex-direction: column; flex-wrap: nowrap; }
     #toolbar .tool { width: 100%; }
   }
+  .starChip { display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 16px; border-radius: 999px; background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.12); font: bold 24px "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; color: #4a3426; text-decoration: none; flex: none; }
+  .starChip.bump { animation: starBump .5s; }
+  @keyframes starBump { 40% { transform: scale(1.3); } }
+  .starPlus { position: fixed; z-index: 60; width: 68px; text-align: center; font: bold 26px "Comic Sans MS", system-ui, sans-serif; color: #f5a400;
+    text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff; pointer-events: none; animation: starPlus 1.2s ease-out forwards; }
+  @keyframes starPlus { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-60px); } }
+  @media (max-width: 600px) { .starChip { height: 44px; font-size: 20px; padding: 0 10px; } }
 </style>
 </head>
 <body>
@@ -138,6 +146,7 @@
     <a class="hbtn" href="index.html" title="Drawing page">🏠</a>
     <button class="hbtn" id="pickBtn">🖼️ <span id="picName">Pictures</span></button>
     <span class="spacer"></span>
+    <a class="starChip" id="starChip" href="shop.html" title="Star shop"><span class="emoji">⭐</span><b>0</b></a>
     <button class="hbtn" id="undo" title="Undo" disabled>↩️</button>
     <button class="hbtn" id="redo" title="Redo" disabled>↪️</button>
     <button class="hbtn" id="save" title="Save picture">💾</button>
@@ -198,6 +207,28 @@
 </div>
 
 <script>
+// ================= stars: shared by all the games, saved on this device =================
+const STARS = {
+  get() { try { return Math.max(0, parseInt(localStorage.getItem('stars'), 10) || 0); } catch (e) { return 0; } },
+  set(v) { try { localStorage.setItem('stars', String(Math.max(0, v))); } catch (e) { /* storage off */ } STARS.show(); },
+  add(n, at) { STARS.set(STARS.get() + n); STARS.plus(n, at); },
+  owned() { try { const a = JSON.parse(localStorage.getItem('shop-owned')); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
+  owns(id) { return STARS.owned().includes(id); },
+  show() { const c = document.getElementById('starChip'); if (c) c.querySelector('b').textContent = STARS.get(); },
+  plus(n, at) {   // "+1 ⭐" floats up from `at` (a point on screen) or from the counter, and the counter bumps
+    const c = document.getElementById('starChip');
+    if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+    const r = c ? c.getBoundingClientRect() : { left: innerWidth / 2, top: 40, width: 0, height: 0 };
+    const el = document.createElement('div');
+    el.className = 'starPlus'; el.textContent = '+' + n + ' ⭐';
+    el.style.left = (at ? at.x : r.left + r.width / 2) - 34 + 'px';
+    el.style.top = (at ? at.y - 20 : r.top + r.height) + 'px';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+  },
+};
+addEventListener('storage', e => { if (e.key === 'stars') STARS.show(); });
+addEventListener('pageshow', () => STARS.show());
+STARS.show();
 // ================= pictures (400x400 line art; every shape is closed so Fill works) =================
 function starPts(cx, cy, R, r, n = 5) {
   const pts = [];
@@ -682,6 +713,7 @@ function checkGoals(rgb) {
   const hit = goals.find(g => !made.includes(g) && sameRGB(rgb, goalColour(g).s));
   if (!hit) return;
   made.push(hit);
+  STARS.add(goals.every(g => made.includes(g)) ? 3 : 1);   // a star per colour, and two more for all three
   try { localStorage.setItem('paint-goals', JSON.stringify(goalsMade)); } catch {}
   renderGoals();
   const el = goalsEl.querySelector(`[data-g="${hit}"]`); if (el) el.classList.add('pop');
@@ -1022,6 +1054,7 @@ colorC.addEventListener('pointerup', stop);
 colorC.addEventListener('pointercancel', stop);
 
 // Fill: the region is decided by the black outlines only, so tapping again re-colours it.
+let fillCount = 0;   // a star every 8 fills
 function fillAt(sx, sy, rgb) {
   if (!walls || sx < 0 || sy < 0 || sx >= W || sy >= H) return;
   // tapped right on a line? nudge to the nearest open spot
@@ -1037,6 +1070,7 @@ function fillAt(sx, sy, rgb) {
     if (start < 0) return;
   }
   pushUndo();
+  if (++fillCount % 8 === 0) STARS.add(1);
   const region = new Uint8Array(W * H), list = [];
   const open = p => !walls[p] && !region[p];
   const stack = [start % W, Math.floor(start / W)];

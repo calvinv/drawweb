@@ -53,7 +53,7 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$KIDS_DEPLOY_KEY" > ~/.ssh/kids_deploy
           printf '%s\n' "$KIDS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          tar -czf - index.html paint.html stickers.html icecream.html |
+          tar -czf - index.html paint.html stickers.html icecream.html shop.html |
             ssh -i ~/.ssh/kids_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
               "kidsdeploy@$KIDS_HOST"
           rm -f ~/.ssh/kids_deploy

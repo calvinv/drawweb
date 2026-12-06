@@ -10,6 +10,6 @@ HOST="${KIDS_HOST:-ubuntu@$(cat "$ROOT/deploy/host.local")}"
 KEY="${KIDS_SSH_KEY:-$HOME/.ssh/oracle_noalgo}"
 
 node "$ROOT/deploy/check.mjs"
-tar -C "$ROOT" -czf - index.html paint.html stickers.html icecream.html |
+tar -C "$ROOT" -czf - index.html paint.html stickers.html icecream.html shop.html |
   ssh -i "$KEY" -o ConnectTimeout=15 "$HOST" 'sudo -u kidsdeploy /usr/local/bin/kids-receive'
 echo "✓ deployed to https://kids.rynodev.com"
