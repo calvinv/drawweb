@@ -1,9 +1,9 @@
 #!/bin/sh
 # Runs on the server as the forced command of the kidsdeploy SSH key: whatever the client asks for, this is all
-# that key can do. It reads a .tar.gz of the two pages on stdin, checks them, and swaps them in.
+# that key can do. It reads a .tar.gz of the pages on stdin, checks them, and swaps them in.
 set -eu
 SITE=/opt/kids/site
-FILES="index.html paint.html"
+FILES="index.html paint.html stickers.html"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

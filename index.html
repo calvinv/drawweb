@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Draw Party</title>
@@ -24,7 +24,13 @@
   .btn:hover { background: #ddd; }
   .size.on, .tool.on { background: #333; color: #fff; }
   body.bucket #paint { cursor: cell; }
-  #hint { position: fixed; bottom: 14px; width: 100%; text-align: center; color: #999; font-size: 20px; pointer-events: none; transition: opacity 1s; }
+  #go { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 10px; z-index: 10; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 24px); }
+  .go { display: flex; align-items: center; gap: 8px; padding: 10px 18px 10px 12px; border-radius: 999px; color: #333; text-decoration: none;
+    font-size: 20px; font-weight: bold; box-shadow: 0 4px 14px rgba(0,0,0,.2); border: 3px solid #fff; }
+  .go span { font-size: 34px; line-height: 1; }
+  .go:active { transform: scale(.95); }
+  @media (max-width: 520px) { #hint { bottom: 160px; } }
+  #hint { position: fixed; bottom: 90px; width: 100%; text-align: center; color: #999; font-size: 20px; pointer-events: none; transition: opacity 1s; }
 </style>
 </head>
 <body>
@@ -49,7 +55,10 @@
   <button class="btn" id="sound" title="Sound">🔊</button>
   <button class="btn" id="full" title="Full screen">⛶</button>
   <button class="btn" id="clear" title="Clear">🗑️</button>
-  <a class="btn" href="paint.html" title="Paint pictures" style="text-decoration:none">🎨</a>
+</div>
+<div id="go">
+  <a class="go" href="paint.html" style="background:#ffe08a"><span>🎨</span>Colour mixing</a>
+  <a class="go" href="stickers.html" style="background:#ffc2dd"><span>⭐</span>Sticker books</a>
 </div>
 <div id="hint">Draw with the mouse • Press any key for shapes!</div>
 

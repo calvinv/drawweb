@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Sticker Books</title>
+<style>
+  html { touch-action: pan-x pan-y; }   /* scrolling still works; pinch and double-tap zoom don't */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fdf6ec; color: #333;
+    font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  button { font-family: inherit; }
+  .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; flex-wrap: wrap; }
+  .hbtn { min-width: 52px; height: 52px; border: none; border-radius: 16px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    font-size: 26px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; cursor: pointer; padding: 0 10px; }
+  .hbtn:active { transform: scale(.94); }
+  #title { font-size: 22px; font-weight: bold; flex: 1; min-width: 120px; }
+  #ctl { display: flex; gap: 8px; }
+  #ctl[hidden] { display: none; }
+  #stage { flex: 1; position: relative; min-height: 0; }
+  #scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0,0,0,.18); touch-action: none; background: #fff; }
+  #scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .st { position: absolute; line-height: 1; cursor: grab; white-space: nowrap; touch-action: none; }
+  .st.sel { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 6px #3a86ff); }
+  .st.pop { animation: pop .35s ease-out; }
+  @keyframes pop { 0% { scale: .2; } 70% { scale: 1.2; } 100% { scale: 1; } }
+  #bin { position: absolute; right: 12px; bottom: 12px; width: 76px; height: 76px; border-radius: 50%; background: rgba(255,255,255,.85);
+    font-size: 40px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.2); pointer-events: none;
+    opacity: 0; transition: opacity .2s, transform .2s; }
+  #bin.show { opacity: 1; }
+  #bin.over { transform: scale(1.3); background: #ffd0d0; }
+  #tray { display: flex; gap: 10px; overflow-x: auto; padding: 10px 12px 12px; touch-action: pan-x; scrollbar-width: none; }
+  #tray::-webkit-scrollbar { display: none; }
+  .tr { flex: none; width: 76px; height: 76px; border: none; border-radius: 18px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    font-size: 46px; padding: 0; cursor: pointer; touch-action: pan-x; }
+  .tr:active { transform: scale(.92); }
+  #shelf { position: fixed; inset: 0; background: #fdf6ec; z-index: 20; display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 10px) 14px 14px; }
+  #shelf[hidden] { display: none; }
+  #shelf h2 { margin: 0 0 12px; display: flex; align-items: center; gap: 12px; font-size: 26px; }
+  #books { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; overflow-y: auto; padding-bottom: 14px; }
+  .book { border: none; padding: 0; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.15); cursor: pointer; text-align: center; }
+  .book .cover { position: relative; aspect-ratio: 4 / 3; }
+  .book .cover svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .book .cover span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; }
+  .book .name { padding: 8px 6px 10px; font-size: 18px; }
+  #toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 20px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 30; width: max-content; max-width: 86vw; text-align: center; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <a class="hbtn" href="index.html" title="Drawing page">🏠</a>
+    <button class="hbtn" id="shelfBtn" title="All sticker books">📚</button>
+    <div id="title"></div>
+    <div id="ctl" hidden>
+      <button class="hbtn" id="smaller" title="Smaller">➖</button>
+      <button class="hbtn" id="bigger" title="Bigger">➕</button>
+      <button class="hbtn" id="flip" title="Flip">↔️</button>
+      <button class="hbtn" id="del" title="Take off">🗑️</button>
+    </div>
+    <button class="hbtn" id="clear" title="Take all stickers off">🧹</button>
+  </div>
+  <div id="stage"><div id="scene"></div><div id="bin" class="emoji">🗑️</div></div>
+  <div id="tray"></div>
+</div>
+<div id="shelf" hidden>
+  <h2>📚 Sticker books</h2>
+  <div id="books"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ================= the books: a scene (800x600) and its stickers =================
+// Every id inside a scene gets the book's key in front, so covers on the shelf don't clash.
+const RAINBOW = ['#ff4d4d', '#ff9f1c', '#ffd60a', '#4cc967', '#3a86ff', '#9b5de5'];
+const fluff = (x, y, s, c = '#fff') => `<g fill="${c}"><ellipse cx="${x}" cy="${y}" rx="${60 * s}" ry="${34 * s}"/><circle cx="${x - 30 * s}" cy="${y - 18 * s}" r="${30 * s}"/><circle cx="${x + 18 * s}" cy="${y - 30 * s}" r="${36 * s}"/></g>`;
+const sky = (id, top, bottom) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="800" height="600" fill="url(#${id})"/>`;
+function stars(n, seed, maxY = 600) {   // the same "random" stars every time
+  let s = '', r = seed;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) s += `<circle cx="${(rnd() * 800).toFixed(0)}" cy="${(rnd() * maxY).toFixed(0)}" r="${(1 + rnd() * 2.5).toFixed(1)}"/>`;
+  return `<g fill="#fff">${s}</g>`;
+}
+const rainbowArcs = (cx, cy, R, w) => RAINBOW.map((c, i) => `<circle cx="${cx}" cy="${cy}" r="${R - i * w}" fill="none" stroke="${c}" stroke-width="${w + 1}"/>`).join('');
+
+const BOOKS = {
+  rainbow: { name: 'Rainbow land', cover: '🦄',
+    stickers: '🦄 🌈 ⭐ 💖 🌸 🦋 ☁️ 🧁 🍭 🎀 👑 🌟 💎 🍓 🐰 🍦 🎈 ✨',
+    scene: k => `${sky(k + 's', '#ffd6ec', '#e3d4ff')}
+      <g>${rainbowArcs(400, 520, 360, 30)}</g>
+      ${fluff(110, 150, 1.2)}${fluff(660, 110, 1)}${fluff(420, 70, 0.7)}
+      <path d="M0 440 Q200 360 430 450 T800 430 L800 600 L0 600 Z" fill="#9be29b"/>
+      <path d="M0 520 Q260 450 520 520 T800 500 L800 600 L0 600 Z" fill="#7ccf7c"/>
+      ${fluff(80, 470, 0.9)}${fluff(720, 455, 0.9)}` },
+
+  sea: { name: 'Under the sea', cover: '🐠',
+    stickers: '🐠 🐟 🐡 🦈 🐙 🦀 🐬 🐳 🐢 🦑 🐚 🦞 🦐 🧜‍♀️ ⚓ 💎 🧜‍♂️ 🐋',
+    scene: k => `${sky(k + 's', '#8fe0ff', '#1d5fae')}
+      <g fill="#fff" opacity=".13"><polygon points="120,0 200,0 120,600 0,600"/><polygon points="420,0 470,0 430,600 330,600"/><polygon points="650,0 720,0 760,600 640,600"/></g>
+      <path d="M0 500 Q150 470 300 505 T600 495 T800 500 L800 600 L0 600 Z" fill="#f3d58a"/>
+      <g fill="none" stroke-width="14" stroke-linecap="round"><path d="M90 520 Q70 470 95 430 Q120 390 95 340" stroke="#2fae6a"/><path d="M130 515 Q150 470 128 425" stroke="#3cc47b"/>
+        <path d="M690 510 Q710 460 685 410 Q665 370 690 320" stroke="#2fae6a"/><path d="M730 515 Q715 470 738 430" stroke="#3cc47b"/></g>
+      <g fill="none" stroke="#fff" stroke-width="3" opacity=".7"><circle cx="300" cy="160" r="14"/><circle cx="320" cy="110" r="9"/><circle cx="305" cy="70" r="6"/><circle cx="560" cy="250" r="12"/><circle cx="575" cy="205" r="7"/></g>
+      <g fill="#f2a65a"><circle cx="420" cy="540" r="10"/><circle cx="460" cy="555" r="7"/><circle cx="220" cy="550" r="8"/></g>` },
+
+  space: { name: 'Space', cover: '🚀',
+    stickers: '🚀 🛸 👽 🌍 🌙 ⭐ 🌟 ☄️ 🪐 🛰️ 👩‍🚀 👨‍🚀 🌞 🤖 👾 🔭',
+    scene: k => `${sky(k + 's', '#0b1035', '#3a1f6e')}
+      ${stars(110, 7, 470)}
+      <circle cx="640" cy="130" r="62" fill="#ff9f68"/><ellipse cx="640" cy="130" rx="110" ry="24" fill="none" stroke="#ffd1a8" stroke-width="10" transform="rotate(-18 640 130)"/>
+      <circle cx="130" cy="110" r="34" fill="#7ad0ff"/><circle cx="118" cy="98" r="10" fill="#4fb36b"/><circle cx="142" cy="122" r="8" fill="#4fb36b"/>
+      <path d="M0 470 Q200 430 400 465 T800 455 L800 600 L0 600 Z" fill="#b9b9c9"/>
+      <g fill="#9a9aae"><ellipse cx="160" cy="530" rx="46" ry="14"/><ellipse cx="520" cy="510" rx="34" ry="10"/><ellipse cx="690" cy="560" rx="54" ry="15"/></g>` },
+
+  farm: { name: 'On the farm', cover: '🐮',
+    stickers: '🐮 🐷 🐔 🐑 🐴 🐐 🐶 🐱 🦆 🐓 🐣 🐰 🚜 🌻 🥕 🍎 🌾 🐝',
+    scene: k => `${sky(k + 's', '#9fdcff', '#e6f6ff')}
+      <circle cx="700" cy="90" r="50" fill="#ffd84d"/>${fluff(170, 110, 1)}${fluff(470, 80, 0.8)}
+      <path d="M0 330 Q250 280 520 330 T800 320 L800 600 L0 600 Z" fill="#8fd16b"/>
+      <path d="M0 420 Q300 370 800 410 L800 600 L0 600 Z" fill="#76c255"/>
+      <rect x="520" y="200" width="170" height="150" fill="#d64545"/><polygon points="505,205 605,130 705,205" fill="#a83232"/>
+      <rect x="575" y="270" width="60" height="80" fill="#fff"/><path d="M575 270 L635 350 M635 270 L575 350" stroke="#d64545" stroke-width="8"/>
+      <g fill="#fff"><rect x="0" y="405" width="440" height="10"/><rect x="0" y="435" width="440" height="10"/>${[20, 90, 160, 230, 300, 370, 430].map(x => `<rect x="${x}" y="390" width="14" height="70" rx="3"/>`).join('')}</g>
+      <path d="M380 600 Q440 500 560 350 L600 350 Q520 500 480 600 Z" fill="#d9b77a"/>` },
+
+  castle: { name: 'Princess castle', cover: '👑',
+    stickers: '👑 👸 🤴 🦄 🐉 🧚‍♀️ 🪄 💎 🎀 🌹 🐸 ⭐ 💖 🦢 🐴 🧁 🍰 🌷',
+    scene: k => `${sky(k + 's', '#cdb8ff', '#ffd9c7')}
+      ${fluff(120, 110, 1)}${fluff(690, 140, 0.9)}
+      <path d="M0 450 Q250 390 450 450 T800 440 L800 600 L0 600 Z" fill="#a6e3a1"/>
+      <g fill="#ffb3d1"><rect x="290" y="250" width="220" height="210"/><rect x="230" y="190" width="70" height="270"/><rect x="500" y="190" width="70" height="270"/><rect x="360" y="160" width="80" height="100"/></g>
+      <g fill="#9b5de5"><polygon points="220,195 265,90 310,195"/><polygon points="490,195 535,90 580,195"/><polygon points="350,165 400,50 450,165"/></g>
+      <g fill="#ff4d8d"><polygon points="265,90 265,60 290,70"/><polygon points="535,90 535,60 560,70"/><polygon points="400,50 400,20 425,30"/></g>
+      <path d="M370 460 L370 390 A30 30 0 0 1 430 390 L430 460 Z" fill="#a0526e"/>
+      <g fill="#fff6a8"><rect x="252" y="250" width="26" height="40" rx="13"/><rect x="522" y="250" width="26" height="40" rx="13"/><rect x="387" y="195" width="26" height="40" rx="13"/></g>
+      <path d="M340 600 Q370 520 380 460 L420 460 Q430 520 470 600 Z" fill="#f2d99a"/>` },
+
+  garden: { name: 'Flower garden', cover: '🌷',
+    stickers: '🌷 🌻 🌹 🌼 🌸 🐝 🦋 🐞 🐛 🐌 🍄 🐦 🐇 🦔 🐸 🌳 ☀️ 🌈',
+    scene: k => `${sky(k + 's', '#a8e2ff', '#effaff')}
+      ${fluff(150, 100, 1)}${fluff(560, 80, 0.8)}
+      <path d="M0 300 L800 300 L800 600 L0 600 Z" fill="#86d16a"/>
+      <g fill="#fff">${Array.from({ length: 14 }, (_, i) => `<polygon points="${i * 60 + 10},300 ${i * 60 + 10},230 ${i * 60 + 27},212 ${i * 60 + 44},230 ${i * 60 + 44},300"/>`).join('')}<rect x="0" y="245" width="800" height="12"/><rect x="0" y="278" width="800" height="12"/></g>
+      <path d="M330 600 Q380 450 400 300 L440 300 Q450 450 520 600 Z" fill="#e8cfa0"/>
+      <g fill="#6fbf55"><ellipse cx="120" cy="420" rx="90" ry="26"/><ellipse cx="660" cy="470" rx="110" ry="30"/></g>` },
+
+  dino: { name: 'Dinosaurs', cover: '🦖',
+    stickers: '🦕 🦖 🥚 🌋 🌴 🦎 🐊 🐢 🦴 🌿 🐉 🌞 🪨 🍃 🐛 🦅',
+    scene: k => `${sky(k + 's', '#ffb36b', '#ffe9a8')}
+      <circle cx="140" cy="110" r="52" fill="#fff3b0"/>
+      <polygon points="430,330 560,110 600,110 730,330" fill="#8a5a44"/><path d="M560 110 Q580 80 600 110 L590 140 L570 140 Z" fill="#ff5a36"/>
+      <g fill="#bbb" opacity=".8"><circle cx="575" cy="70" r="20"/><circle cx="600" cy="40" r="26"/><circle cx="640" cy="20" r="18"/></g>
+      <path d="M0 360 Q260 300 520 360 T800 340 L800 600 L0 600 Z" fill="#7cbf4f"/>
+      <path d="M0 470 Q300 420 800 460 L800 600 L0 600 Z" fill="#c9a26b"/>
+      <g fill="none" stroke="#8a5a2b" stroke-width="14" stroke-linecap="round"><path d="M110 470 Q120 360 100 270"/><path d="M700 470 Q690 380 715 300"/></g>
+      <g fill="#3f9a3a"><ellipse cx="60" cy="270" rx="60" ry="18" transform="rotate(20 60 270)"/><ellipse cx="150" cy="265" rx="60" ry="18" transform="rotate(-20 150 265)"/><ellipse cx="100" cy="250" rx="18" ry="50"/>
+        <ellipse cx="665" cy="300" rx="60" ry="18" transform="rotate(20 665 300)"/><ellipse cx="760" cy="295" rx="60" ry="18" transform="rotate(-20 760 295)"/><ellipse cx="715" cy="280" rx="18" ry="50"/></g>` },
+};
+const svgScene = (key, idKey = key) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">${BOOKS[key].scene(idKey)}</svg>`;
+
+// ================= saving =================
+// { book: [{ e: emoji, x, y: centre as fractions of the scene, s: size as a fraction of its width, r: degrees, f: flipped }] }
+const KEY = 'sticker-books', MAX = 80;
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage full or off: keep going */ } };
+
+// ================= sound =================
+let audio;
+function boop(freq, dur = 0.15, type = 'sine') {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 1.6, t + dur);
+    g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(t + dur);
+  } catch (e) { /* no sound */ }
+}
+
+// ================= the page =================
+const $ = id => document.getElementById(id);
+const stage = $('stage'), scene = $('scene'), tray = $('tray'), bin = $('bin');
+let book = null, list = [], selected = null, SW = 1, SH = 1;
+
+function layout() {
+  const r = stage.getBoundingClientRect();
+  SW = Math.max(100, Math.min(r.width - 16, (r.height - 16) * 4 / 3));
+  SH = SW * 3 / 4;
+  scene.style.width = SW + 'px'; scene.style.height = SH + 'px';
+  for (const st of list) place(st);
+}
+addEventListener('resize', layout);
+
+function place(st) {
+  const el = st.el;
+  el.style.left = st.x * SW + 'px'; el.style.top = st.y * SH + 'px';
+  el.style.fontSize = st.s * SW + 'px';
+  el.style.transform = `translate(-50%, -50%) rotate(${st.r}deg) scaleX(${st.f ? -1 : 1})`;
+}
+function makeEl(st) {
+  const el = document.createElement('div');
+  el.className = 'st emoji'; el.textContent = st.e; st.el = el;
+  scene.appendChild(el); place(st);
+  return el;
+}
+function addSticker(e, x, y) {
+  if (list.length >= MAX) { toast('This page is full! Take some off first.'); return null; }
+  const st = { e, x, y, s: 0.12, r: 0, f: false };
+  list.push(st); makeEl(st);
+  st.el.classList.add('pop'); st.el.addEventListener('animationend', () => st.el.classList.remove('pop'), { once: true });
+  boop(500 + Math.random() * 300);
+  select(st); store();
+  return st;
+}
+function removeSticker(st) {
+  st.el.remove(); list.splice(list.indexOf(st), 1);
+  if (selected === st) select(null);
+  boop(300, 0.25, 'triangle'); store();
+}
+function select(st) {
+  if (selected) selected.el.classList.remove('sel');
+  selected = st;
+  if (st) {   // bring to the front
+    st.el.classList.add('sel');
+    list.splice(list.indexOf(st), 1); list.push(st); scene.appendChild(st.el);
+  }
+  $('ctl').hidden = !st;
+}
+function store() {
+  saved[book] = list.map(({ e, x, y, s, r, f }) => ({ e, x: +x.toFixed(4), y: +y.toFixed(4), s: +s.toFixed(4), r: Math.round(r), f }));
+  save();
+}
+
+function openBook(key) {
+  book = key; list = []; selected = null;
+  $('title').textContent = BOOKS[key].name;
+  scene.innerHTML = svgScene(key);
+  $('ctl').hidden = true;
+  tray.innerHTML = '';
+  for (const e of BOOKS[key].stickers.split(' ')) {
+    const b = document.createElement('button');
+    b.className = 'tr emoji'; b.textContent = e; b.dataset.e = e;
+    tray.appendChild(b);
+  }
+  tray.scrollLeft = 0;
+  const ok = v => typeof v === 'number' && isFinite(v);
+  for (const s of (Array.isArray(saved[key]) ? saved[key] : []).slice(0, MAX)) {
+    if (typeof s.e !== 'string' || s.e.length > 16 || ![s.x, s.y, s.s, s.r].every(ok)) continue;
+    const st = { e: s.e, x: clamp(s.x, 0, 1), y: clamp(s.y, 0, 1), s: clamp(s.s, 0.04, 0.45), r: s.r, f: !!s.f };
+    list.push(st); makeEl(st);
+  }
+  try { localStorage.setItem(KEY + '-last', key); } catch (e) { /* fine */ }
+  $('shelf').hidden = true;
+  layout();
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// ---------- moving, pinching and turning stickers ----------
+// One finger drags; two fingers (anywhere on the picture, once a sticker is held) make it bigger, smaller and turn it.
+let gesture = null;
+const scenePt = e => { const r = scene.getBoundingClientRect(); return { x: (e.clientX - r.left) / SW, y: (e.clientY - r.top) / SH, cx: e.clientX, cy: e.clientY }; };
+function restart() {   // remember where things were when the number of fingers changed
+  const pts = [...gesture.pts.values()];
+  gesture.from = { x: gesture.st.x, y: gesture.st.y, s: gesture.st.s, r: gesture.st.r, pts: pts.map(p => ({ ...p })) };
+}
+function startGesture(st, e, follow = false) {
+  gesture = { st, pts: new Map(), follow };
+  addPointer(e);
+}
+function addPointer(e) {
+  gesture.pts.set(e.pointerId, scenePt(e));
+  try { scene.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  restart();
+}
+scene.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (gesture) { if (gesture.pts.size < 2) addPointer(e); return; }
+  const el = e.target.closest('.st');
+  const st = el && list.find(s => s.el === el);
+  if (!st) { select(null); return; }
+  select(st); startGesture(st, e);
+});
+scene.addEventListener('pointermove', e => {
+  if (!gesture || !gesture.pts.has(e.pointerId)) return;
+  gesture.pts.set(e.pointerId, scenePt(e));
+  const st = gesture.st, f = gesture.from, now = [...gesture.pts.values()];
+  if (now.length === 1 && gesture.follow) {
+    st.x = clamp(now[0].x, 0, 1); st.y = clamp(now[0].y, 0, 1);
+  } else if (now.length === 1 && f.pts.length === 1) {
+    st.x = clamp(f.x + now[0].x - f.pts[0].x, 0, 1);
+    st.y = clamp(f.y + now[0].y - f.pts[0].y, 0, 1);
+  } else if (now.length === 2 && f.pts.length === 2) {
+    const d = (a, b) => Math.hypot((a.x - b.x) * SW, (a.y - b.y) * SH);
+    const ang = (a, b) => Math.atan2((b.y - a.y) * SH, (b.x - a.x) * SW) * 180 / Math.PI;
+    st.s = clamp(f.s * d(now[0], now[1]) / Math.max(10, d(f.pts[0], f.pts[1])), 0.04, 0.45);
+    st.r = f.r + ang(now[0], now[1]) - ang(f.pts[0], f.pts[1]);
+    st.x = clamp(f.x + (now[0].x + now[1].x - f.pts[0].x - f.pts[1].x) / 2, 0, 1);
+    st.y = clamp(f.y + (now[0].y + now[1].y - f.pts[0].y - f.pts[1].y) / 2, 0, 1);
+  }
+  place(st);
+  bin.classList.add('show');
+  bin.classList.toggle('over', overBin(now[0]));
+});
+function overBin(p) {
+  const r = bin.getBoundingClientRect();
+  return p.cx > r.left - 20 && p.cx < r.right + 20 && p.cy > r.top - 20 && p.cy < r.bottom + 20;
+}
+function endPointer(e) {
+  if (!gesture || !gesture.pts.has(e.pointerId)) return;
+  const last = gesture.pts.get(e.pointerId);
+  gesture.pts.delete(e.pointerId);
+  if (gesture.pts.size) { gesture.follow = false; restart(); return; }
+  const st = gesture.st;
+  gesture = null;
+  bin.classList.remove('show', 'over');
+  if (e.type === 'pointerup' && overBin(last)) removeSticker(st); else store();
+}
+scene.addEventListener('pointerup', endPointer);
+scene.addEventListener('pointercancel', endPointer);
+
+// ---------- the tray: tap to add a sticker, or drag one up onto the picture ----------
+let pick = null;
+tray.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.tr');
+  if (!b || gesture) return;
+  pick = { e: b.dataset.e, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+});
+tray.addEventListener('pointermove', e => {
+  if (!pick || pick.id !== e.pointerId || pick.moved) return;
+  const dx = e.clientX - pick.x, dy = e.clientY - pick.y;
+  if (Math.abs(dx) > 10) { pick.moved = true; return; }          // scrolling the tray
+  if (dy < -14) {                                                 // pulled up: carry a new sticker
+    pick.moved = true;
+    const p = scenePt(e), st = addSticker(pick.e, clamp(p.x, 0.03, 0.97), clamp(p.y, 0.03, 0.97));
+    pick = null;
+    if (st) startGesture(st, e, true);
+  }
+});
+tray.addEventListener('pointerup', e => {
+  if (pick && pick.id === e.pointerId && !pick.moved) {
+    // somewhere near the middle, a little different each time so they don't stack exactly
+    addSticker(pick.e, 0.5 + (Math.random() - 0.5) * 0.3, 0.45 + (Math.random() - 0.5) * 0.25);
+  }
+  pick = null;
+});
+tray.addEventListener('pointercancel', () => pick = null);
+
+// ---------- buttons ----------
+$('bigger').onclick = () => { if (selected) { selected.s = clamp(selected.s * 1.25, 0.04, 0.45); place(selected); boop(700, 0.1); store(); } };
+$('smaller').onclick = () => { if (selected) { selected.s = clamp(selected.s / 1.25, 0.04, 0.45); place(selected); boop(400, 0.1); store(); } };
+$('flip').onclick = () => { if (selected) { selected.f = !selected.f; place(selected); boop(550, 0.1); store(); } };
+$('del').onclick = () => { if (selected) removeSticker(selected); };
+let clearArmed = 0;
+$('clear').onclick = () => {
+  if (!list.length) return;
+  if (Date.now() - clearArmed > 2500) { clearArmed = Date.now(); toast('Tap 🧹 again to take all the stickers off'); return; }
+  clearArmed = 0;
+  for (const st of [...list]) st.el.remove();
+  list = []; select(null); store(); boop(250, 0.3, 'triangle');
+};
+
+let toastTimer;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ---------- the shelf ----------
+const books = $('books');
+for (const [key, b] of Object.entries(BOOKS)) {
+  const btn = document.createElement('button');
+  btn.className = 'book';
+  btn.innerHTML = `<div class="cover">${svgScene(key, 'cover-' + key)}<span class="emoji">${b.cover}</span></div><div class="name">${b.name}</div>`;
+  btn.onclick = () => openBook(key);
+  books.appendChild(btn);
+}
+$('shelfBtn').onclick = () => { select(null); $('shelf').hidden = false; };
+
+let last = null;
+try { last = localStorage.getItem(KEY + '-last'); } catch (e) { /* fine */ }
+openBook(BOOKS[last] ? last : 'rainbow');
+$('shelf').hidden = false;   // start on the shelf so all the books can be seen
+
+// no zooming on tablets: block pinch (iOS ignores user-scalable=no) and double-tap zoom
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault());
+</script>
+</body>
+</html>

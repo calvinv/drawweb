@@ -234,6 +234,58 @@ const CAR_BODY = 'M50 290 L50 240 Q50 225 70 222 L120 218 L155 165 Q162 155 178 
 const WRAPPER = 'M120 230 L280 230 L260 350 L140 350 Z';
 const LWING = '<path d="M195 175 C150 85 65 90 72 150 C78 205 150 215 195 205 Z"/><path d="M195 215 C140 218 98 258 116 300 C136 336 186 292 195 245 Z"/><circle cx="128" cy="150" r="20"/><circle cx="155" cy="182" r="9"/><circle cx="146" cy="270" r="13"/>';
 
+// rainbow bands: n arcs standing on y, from radius R inwards
+function arcs(cx, y, R, band, n = 6) {
+  let s = '';
+  for (let i = 0; i < n; i++) { const r = R - i * band; s += `<path d="M${cx - r} ${y} A${r} ${r} 0 0 1 ${cx + r} ${y}"/>`; }
+  return s;
+}
+// move/scale a path made only of M L Q C Z commands
+const shift = (d, dx, dy, s = 1) => d.replace(/(-?\d+\.?\d*) (-?\d+\.?\d*)/g, (_, x, y) => `${+(x * s + dx).toFixed(1)} ${+(y * s + dy).toFixed(1)}`);
+const CLOUD = 'M14 312 Q0 290 22 280 Q24 252 52 260 Q70 238 92 262 Q120 264 112 290 Q126 310 104 316 Q62 324 14 312 Z';   // spans x 0-126, y 238-324
+const cloudAt = (x, y, s = 1) => shift(CLOUD, x - 63 * s, y - 285 * s, s);   // centred on x, y
+function heartD(cx, cy, r) {
+  const p = (x, y) => `${+(cx + x * r).toFixed(1)} ${+(cy + y * r).toFixed(1)}`;
+  return `M${p(0, 0.9)} C${p(-1.4, -0.1)} ${p(-0.6, -1.1)} ${p(0, -0.4)} C${p(0.6, -1.1)} ${p(1.4, -0.1)} ${p(0, 0.9)} Z`;
+}
+// black-out shapes for a mask, so lines behind them are hidden
+const hideMask = (id, shapes) => `<mask id="${id}"><rect x="-50" y="-50" width="500" height="500" fill="#fff"/><g fill="#000">${shapes}</g></mask>`;
+
+// a unicorn's head, facing left (ids must be unique per picture)
+const UNI_HEAD = 'M205 118 C170 122 135 150 115 195 C105 215 100 240 112 255 C125 270 160 268 178 252 C192 275 200 305 196 345 L325 345 C322 285 305 225 285 180 C270 145 245 120 205 118 Z';
+const UNI_MANE = 'M205 118 C245 120 270 145 285 180 C305 225 322 285 325 345 L370 345 C385 310 360 290 372 262 C392 232 360 210 368 180 C378 145 345 132 335 108 C322 80 285 72 260 88 C240 98 222 108 205 118 Z';
+const UNI_HORN = 'M188 124 L221 118 L180 30 Z';
+const UNI_EAR = 'M230 124 L252 70 L268 136 Z';
+function unicorn(id) {
+  return `<defs>${hideMask(id + 'h', `<path d="${UNI_HORN}"/><path d="${UNI_EAR}"/>`)}
+      <clipPath id="${id}m"><path d="${UNI_MANE}"/></clipPath><clipPath id="${id}n"><path d="${UNI_HORN}"/></clipPath></defs>
+    <g mask="url(#${id}h)"><path d="${UNI_HEAD}"/><path d="${UNI_MANE}"/>
+      <g clip-path="url(#${id}m)"><path d="M250 150 C290 120 330 130 395 110"/><path d="M270 200 C310 180 345 190 400 170"/><path d="M285 260 C320 245 350 255 400 235"/><path d="M290 310 C320 300 350 310 400 295"/></g></g>
+    <path d="${UNI_EAR}"/><path d="M239 122 L252 90 L259 128 Z"/>
+    <path d="${UNI_HORN}"/><g clip-path="url(#${id}n)"><path d="M150 108 L250 88"/><path d="M150 84 L250 64"/><path d="M150 60 L250 40"/></g>
+    <ellipse cx="172" cy="180" rx="12" ry="15"/><circle cx="169" cy="184" r="6"/>
+    <path d="M160 168 L152 160 M168 165 L165 155 M178 166 L180 156"/>
+    <ellipse cx="124" cy="238" rx="6" ry="4"/><path d="M120 256 Q133 263 146 259"/><circle cx="152" cy="222" r="10"/>`;
+}
+const UNI_SHAPE = `<path d="${UNI_HEAD}"/><path d="${UNI_MANE}"/><path d="${UNI_HORN}"/><path d="${UNI_EAR}"/>`;
+
+// princess parts
+const PR_HAIR = 'M200 92 C110 92 92 170 104 240 C112 290 100 320 112 352 L288 352 C300 320 288 290 296 240 C308 170 290 92 200 92 Z';
+const PR_CROWN = 'M150 138 L144 88 L172 112 L200 74 L228 112 L256 88 L250 138 Z';
+const PR_DRESS = 'M92 400 L92 350 C88 312 104 288 140 288 C152 285 168 283 186 282 L214 282 C232 283 248 285 260 288 C296 288 312 312 308 350 L308 400 Z';
+// castle parts
+const CASTLE = '<rect x="120" y="210" width="160" height="140"/><rect x="70" y="160" width="50" height="190"/><rect x="280" y="160" width="50" height="190"/><rect x="170" y="130" width="60" height="80"/>' +
+  '<polygon points="60,160 95,88 130,160"/><polygon points="270,160 305,88 340,160"/><polygon points="160,130 200,50 240,130"/>';
+const flag = (x, y) => `<path d="M${x} ${y} L${x} ${y - 26}"/><polygon points="${x},${y - 26} ${x + 22},${y - 19} ${x},${y - 12}"/>`;
+const archWin = (x, y, w, h) => `<path d="M${x} ${y + h} L${x} ${y + w / 2} A${w / 2} ${w / 2} 0 0 1 ${x + w} ${y + w / 2} L${x + w} ${y + h} Z"/>`;
+// balloon
+const BALLOON = 'M250 60 C305 60 330 105 325 145 C320 185 285 210 270 230 L230 230 C215 210 180 185 175 145 C170 105 195 60 250 60 Z';
+const SEA = 'M0 250 Q50 238 100 250 Q150 262 200 250 Q250 238 300 250 Q350 262 400 250 L400 400 L0 400 Z';
+const HILL1 = 'M-5 300 Q110 225 250 320 Q290 350 300 405 L-5 405 Z';
+const HILL2 = 'M150 405 Q240 260 405 285 L405 405 Z';
+const SUNFLOWER_POT = 'M150 350 L250 350 L240 395 L160 395 Z';
+
+
 const PICTURES = {
   vase: { name: 'Vase', svg: `
     <defs><clipPath id="vaseC"><path d="${VASE_BODY}"/></clipPath></defs>
@@ -343,6 +395,103 @@ const PICTURES = {
     <path d="M0 345 L400 345"/>
     <circle cx="340" cy="58" r="26"/><path d="M376 58 L388 58 M365 83 L374 92 M340 94 L340 106 M315 83 L306 92 M304 58 L292 58 M315 33 L306 24 M340 22 L340 10 M365 33 L374 24"/>` },
 
+  unicorn: { name: 'Unicorn', svg: `
+    ${unicorn('uni')}
+    <path d="M20 345 L380 345"/>
+    ${starPts(70, 70, 24, 10)}${starPts(360, 40, 16, 7)}${starPts(60, 290, 14, 6)}<path d="${heartD(80, 180, 22)}"/>` },
+
+  rainbowHills: { name: 'Rainbow hills', svg: `
+    <defs>${hideMask('rhA', `<path d="${HILL1}"/><path d="${HILL2}"/><circle cx="330" cy="225" r="36"/>`)}${hideMask('rhB', `<path d="${HILL2}"/>`)}${hideMask('rhC', '<circle cx="330" cy="225" r="36"/>')}</defs>
+    <g mask="url(#rhA)">${arcs(200, 320, 180, 24)}</g>
+    <g mask="url(#rhB)"><path d="${HILL1}"/></g>
+    <g mask="url(#rhC)"><path d="${HILL2}"/></g>
+    <path d="M322 260 L322 284 M338 260 L338 282"/><circle cx="330" cy="225" r="36"/>
+    <path d="${cloudAt(330, 60, 0.8)}"/>
+    <circle cx="60" cy="60" r="26"/>${rays(60, 60, 34, 46, 8)}
+    ${flowerHead(60, 300, 14, 6)}${flowerHead(120, 285, 12, 5)}${flowerHead(200, 320, 13, 6)}` },
+
+  rainbowHeart: { name: 'Rainbow heart', svg: `
+    ${[170, 145, 120, 95, 70, 45].map(r => `<path d="${heartD(200, 228 - 0.25 * r, r)}"/>`).join('')}
+    <path d="${heartD(45, 50, 22)}"/><path d="${heartD(355, 50, 22)}"/><path d="${heartD(40, 360, 18)}"/><path d="${heartD(360, 360, 18)}"/>
+    ${starPts(200, 30, 18, 8)}` },
+
+  rainbowBalloon: { name: 'Rainbow balloon', svg: `
+    <defs>${hideMask('rbA', `<path d="${BALLOON}"/><polygon points="232,230 268,230 266,262 234,262"/><rect x="226" y="262" width="48" height="34" rx="4"/><path d="${cloudAt(62, 330)}"/><path d="${cloudAt(338, 330)}"/>`)}
+      <clipPath id="rbC"><path d="${BALLOON}"/></clipPath></defs>
+    <g mask="url(#rbA)">${arcs(200, 330, 170, 22)}<path d="M20 330 L380 330"/></g>
+    <path d="${BALLOON}"/>
+    <g clip-path="url(#rbC)"><path d="M250 60 C220 100 220 190 240 232"/><path d="M250 60 C280 100 280 190 260 232"/><path d="M160 140 Q250 170 340 140"/></g>
+    <path d="M233 230 L235 262 M267 230 L265 262"/>
+    <rect x="226" y="262" width="48" height="34" rx="4"/>
+    <path d="${cloudAt(62, 330)}"/><path d="${cloudAt(338, 330)}"/>
+    <path d="${cloudAt(70, 70, 0.6)}"/>${starPts(360, 50, 14, 6)}` },
+
+  rainbowSea: { name: 'Rainbow sea', svg: `
+    <defs>${hideMask('rsA', `<path d="${SEA}"/><polygon points="200,165 200,295 270,295"/><polygon points="200,185 200,295 135,295"/><circle cx="345" cy="60" r="28"/>`)}</defs>
+    <g mask="url(#rsA)">${arcs(200, 262, 180, 24)}</g>
+    <path d="${SEA}"/>
+    <path d="M200 295 L200 165"/><polygon points="200,165 200,295 270,295"/><polygon points="200,185 200,295 135,295"/>
+    <path d="M120 300 L280 300 L255 340 L145 340 Z"/>
+    <path d="M0 375 Q50 362 100 375 Q150 388 200 375 Q250 362 300 375 Q350 388 400 375"/>
+    <circle cx="345" cy="60" r="28"/>
+    <path d="M60 80 Q70 70 80 80 Q90 70 100 80 M110 50 Q118 42 126 50 Q134 42 142 50"/>` },
+
+  rainbowCastle: { name: 'Rainbow castle', svg: `
+    <defs>${hideMask('rcA', CASTLE)}</defs>
+    <g mask="url(#rcA)">${arcs(200, 350, 190, 22)}</g>
+    <path d="M0 350 L400 350"/>
+    ${CASTLE}
+    ${flag(95, 88)}${flag(305, 88)}${flag(200, 50)}
+    <path d="M180 350 L180 300 A20 20 0 0 1 220 300 L220 350"/>
+    ${archWin(85, 200, 20, 34)}${archWin(295, 200, 20, 34)}${archWin(190, 150, 20, 34)}
+    ${archWin(140, 240, 20, 30)}${archWin(240, 240, 20, 30)}
+    ${starPts(35, 40, 18, 8)}${starPts(365, 40, 14, 6)}` },
+
+  unicornRainbow: { name: 'Unicorn rainbow', svg: `
+    <defs>${hideMask('urA', `<g transform="translate(110 112) scale(.75)">${UNI_SHAPE}</g><path d="${cloudAt(55, 345)}"/>`)}${hideMask('urB', `<path d="${cloudAt(55, 345)}"/>`)}</defs>
+    <g mask="url(#urA)">${arcs(175, 370, 165, 22)}</g>
+    <path d="M0 370 L400 370" mask="url(#urB)"/>
+    <path d="${cloudAt(55, 345)}"/>
+    <g transform="translate(110 112) scale(.75)" stroke-width="6.67">${unicorn('ur')}</g>
+    ${starPts(40, 50, 18, 8)}${starPts(370, 40, 14, 6)}` },
+
+  princess: { name: 'Princess', svg: `
+    <defs>${hideMask('prA', `<circle cx="200" cy="195" r="68"/><path d="${PR_CROWN}"/><path d="${PR_DRESS}"/><rect x="188" y="250" width="24" height="40"/>`)}
+      <clipPath id="prF"><circle cx="200" cy="195" r="68"/></clipPath><clipPath id="prD"><path d="${PR_DRESS}"/></clipPath>${hideMask('prB', `<path d="${PR_CROWN}"/>`)}</defs>
+    <g mask="url(#prA)"><path d="${PR_HAIR}"/></g>
+    <g mask="url(#prB)"><circle cx="200" cy="195" r="68"/><g clip-path="url(#prF)"><path d="M120 180 Q160 128 200 150 Q240 128 280 180"/></g></g>
+    <path d="M188 262 L188 283 M212 262 L212 283"/>
+    <path d="${PR_DRESS}"/>
+    <g clip-path="url(#prD)"><path d="M150 286 C162 310 158 335 140 360"/><path d="M250 286 C238 310 242 335 260 360"/><path d="M174 282 Q200 312 226 282"/><path d="M120 400 Q200 370 280 400"/></g>
+    <path d="${PR_CROWN}"/><circle cx="144" cy="84" r="6"/><circle cx="200" cy="70" r="6"/><circle cx="256" cy="84" r="6"/><circle cx="200" cy="120" r="8"/>
+    <ellipse cx="176" cy="196" rx="9" ry="12"/><ellipse cx="224" cy="196" rx="9" ry="12"/>
+    <path d="M170 184 L164 178 M182 184 L184 177 M218 184 L216 177 M230 184 L236 178"/>
+    <circle cx="160" cy="222" r="9"/><circle cx="240" cy="222" r="9"/>
+    <path d="M198 210 Q202 216 197 220"/><path d="M184 232 Q200 246 216 232"/>
+    ${starPts(45, 60, 18, 8)}${starPts(355, 60, 18, 8)}` },
+
+  garden: { name: 'Flower garden', svg: `
+    <defs>${hideMask('gaA', `<circle cx="90" cy="175" r="48"/><circle cx="205" cy="125" r="56"/><circle cx="315" cy="185" r="48"/>`)}
+      <clipPath id="gaB"><ellipse cx="300" cy="62" rx="26" ry="18"/></clipPath></defs>
+    <g mask="url(#gaA)"><path d="M90 175 Q84 260 90 330"/><path d="M205 125 Q212 230 205 330"/><path d="M315 185 Q308 260 315 330"/></g>
+    ${flowerHead(90, 175, 38, 7)}${flowerHead(205, 125, 46, 6)}${flowerHead(315, 185, 38, 8)}
+    <path d="M89 282 Q58 255 48 278 Q64 298 89 292 Z"/><path d="M209 250 Q240 222 252 246 Q236 266 209 262 Z"/><path d="M314 285 Q345 258 355 281 Q339 301 314 295 Z"/>
+    <path d="M0 330 L20 318 L40 330 L60 318 L80 330 L100 318 L120 330 L140 318 L160 330 L180 318 L200 330 L220 318 L240 330 L260 318 L280 330 L300 318 L320 330 L340 318 L360 330 L380 318 L400 330"/>
+    <ellipse cx="300" cy="62" rx="26" ry="18"/><g clip-path="url(#gaB)"><path d="M292 40 L292 85 M306 40 L306 85"/></g>
+    <ellipse cx="292" cy="38" rx="12" ry="9"/><ellipse cx="310" cy="38" rx="12" ry="9"/><circle cx="279" cy="58" r="3"/>
+    <circle cx="60" cy="55" r="24"/>${rays(60, 55, 32, 44, 8)}
+    <ellipse cx="140" cy="370" rx="22" ry="16"/><path d="M140 354 L140 386"/><circle cx="118" cy="364" r="7"/>` },
+
+  sunflower: { name: 'Sunflower', svg: `
+    <defs>${hideMask('sfA', `<circle cx="200" cy="150" r="100"/><path d="${SUNFLOWER_POT}"/>`)}</defs>
+    <g mask="url(#sfA)"><path d="M200 150 Q188 260 200 330"/></g>
+    ${starPts(200, 150, 98, 58, 16)}<circle cx="200" cy="150" r="50"/>
+    <circle cx="178" cy="142" r="5"/><circle cx="222" cy="142" r="5"/><path d="M180 162 Q200 178 220 162"/>
+    <path d="M197 270 Q150 230 120 262 Q150 290 197 284 Z"/><path d="M200 300 Q248 262 278 292 Q248 318 200 312 Z"/>
+    <rect x="138" y="330" width="124" height="20" rx="4"/>
+    <path d="${SUNFLOWER_POT}"/>
+    <path d="${cloudAt(60, 60, 0.6)}"/><path d="${cloudAt(345, 300, 0.6)}"/>` },
+
   blank: { name: 'Blank', svg: '' },
 };
 
@@ -410,6 +559,10 @@ const GOALS = {
   vase: ['Orange', 'Pink', 'Green'],   shoe: ['Pink', 'Teal', 'Grey'],         house: ['Brown', 'Sky blue', 'Green'],
   fish: ['Orange', 'Teal', 'Lilac'],   butterfly: ['Purple', 'Lime', 'Peach'], cupcake: ['Pink', 'Brown', 'Mint'],
   cat: ['Orange', 'Grey', 'Pink'],     car: ['Navy', 'Grey', 'Lime'],          rainbow: ['Orange', 'Green', 'Purple'],
+  unicorn: ['Lilac', 'Pink', 'Sky blue'],       rainbowHills: ['Orange', 'Green', 'Purple'], rainbowHeart: ['Pink', 'Orange', 'Purple'],
+  rainbowBalloon: ['Teal', 'Peach', 'Lime'],    rainbowSea: ['Navy', 'Sky blue', 'Orange'],  rainbowCastle: ['Lilac', 'Pink', 'Grey'],
+  unicornRainbow: ['Pink', 'Mint', 'Lilac'],    princess: ['Pink', 'Peach', 'Purple'],       garden: ['Green', 'Pink', 'Brown'],
+  sunflower: ['Orange', 'Brown', 'Green'],
   blank: ['Pink', 'Sky blue', 'Lime'],
 };
 // every recipe, simplest first; the goals always get in, then the rest unless they look too like one already in

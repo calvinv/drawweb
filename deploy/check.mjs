@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 let failed = false;
 const fail = (file, msg) => { console.error(`✗ ${file}: ${msg}`); failed = true; };
 
-for (const file of ['index.html', 'paint.html']) {
+for (const file of ['index.html', 'paint.html', 'stickers.html']) {
   const html = readFileSync(root + file, 'utf8');
   if (!html.includes('http-equiv="Content-Security-Policy"')) fail(file, 'Content-Security-Policy meta tag is missing');
   if (/<script[^>]+src=/i.test(html)) fail(file, 'loads a script from a file or another site');
