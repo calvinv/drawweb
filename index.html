@@ -101,7 +101,9 @@ STARS.show();
 {
   const bar = document.getElementById('bar'), eraser = bar.querySelector('[data-color=eraser]'), soundBtn = document.getElementById('sound');
   if (STARS.owns('draw-neon')) for (const c of ['#39ff14', '#ff2fd6', '#00e5ff', '#fff01f']) eraser.insertAdjacentHTML('beforebegin', `<button class="sw" data-color="${c}" style="background:${c}"></button>`);
-  for (const [id, t, icon, title] of [['draw-glitter', 'glitter', '✨', 'Glitter brush'], ['draw-stars', 'stars', '🌟', 'Star brush'], ['draw-hearts', 'hearts', '💖', 'Heart brush']])
+  if (STARS.owns('draw-pastel')) for (const c of ['#ffc8dd', '#bde0fe', '#caffbf', '#fdffb6']) eraser.insertAdjacentHTML('beforebegin', `<button class="sw" data-color="${c}" style="background:${c}"></button>`);
+  for (const [id, t, icon, title] of [['draw-glitter', 'glitter', '✨', 'Glitter brush'], ['draw-stars', 'stars', '🌟', 'Star brush'], ['draw-hearts', 'hearts', '💖', 'Heart brush'],
+    ['draw-flowers', 'flowers', '🌼', 'Flower brush'], ['draw-spray', 'spray', '💨', 'Spray paint'], ['draw-animals', 'animals', '🐾', 'Animal stamps']])
     if (STARS.owns(id)) soundBtn.insertAdjacentHTML('beforebegin', `<button class="btn tool" data-tool="${t}" title="${title}">${icon}</button>`);
 }
 // a star for every good bit of drawing (but not too fast), every 6 fills and every 15 shapes
@@ -189,16 +191,18 @@ paint.addEventListener('pointerdown', e => {
   if (tool === 'bucket') { floodFill(e.clientX, e.clientY, strokeColor()); hideHint(); if (++fills % 6 === 0) STARS.add(1, { x: e.clientX, y: e.clientY }); return; }
   drawing = true; last = { x: e.clientX, y: e.clientY };
   paint.setPointerCapture(e.pointerId);
-  if (tool === 'stars' || tool === 'hearts') { stampGap = 0; stamp(last.x, last.y); } else dot(last.x, last.y);
+  if (STAMPS.includes(tool)) { stampGap = 0; stamp(last.x, last.y); } else if (tool === 'spray') spray(last.x, last.y); else dot(last.x, last.y);
   hideHint();
 });
 paint.addEventListener('pointermove', e => {
   if (!drawing) return;
   const p = { x: e.clientX, y: e.clientY }, dist = Math.hypot(p.x - last.x, p.y - last.y);
   earnForDrawing(dist, p);
-  if (tool === 'stars' || tool === 'hearts') {
+  if (STAMPS.includes(tool)) {
     stampGap += dist;
-    if (stampGap >= size * 1.6 + 14) { stampGap = 0; stamp(p.x, p.y); }
+    if (stampGap >= (tool === 'animals' ? size * 3 + 40 : size * 1.6 + 14)) { stampGap = 0; stamp(p.x, p.y); }
+  } else if (tool === 'spray') {
+    for (let i = 0, n = Math.max(1, Math.ceil(dist / 6)); i < n; i++) spray(last.x + (p.x - last.x) * i / n, last.y + (p.y - last.y) * i / n);
   } else {
     pctx.strokeStyle = strokeColor();
     pctx.lineWidth = color === 'eraser' ? size * 2.5 : tool === 'glitter' ? Math.max(3, size * 0.5) : size;
@@ -210,9 +214,30 @@ paint.addEventListener('pointermove', e => {
 });
 addEventListener('pointerup', () => drawing = false);
 let stampGap = 0;
+const STAMPS = ['stars', 'hearts', 'flowers', 'animals'];
+const ANIMALS = ['🐶', '🐱', '🐰', '🐻', '🐼', '🦊', '🐸', '🐵', '🐷', '🐮', '🦁', '🐯', '🐨', '🐤', '🐧', '🦄', '🐢', '🐙'];
 function stamp(x, y) {
+  if (tool === 'animals') {   // a random animal face, a little tilted
+    pctx.save(); pctx.translate(x, y); pctx.rotate((Math.random() - 0.5) * 0.6);
+    pctx.font = `${Math.round(size * 1.6 + 30)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+    pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
+    pctx.fillText(ANIMALS[Math.floor(Math.random() * ANIMALS.length)], 0, 0);
+    pctx.restore(); return;
+  }
+  if (tool === 'flowers') {
+    drawShape(pctx, { shape: 'flower', x, y, r: size * 0.8 + 12, rot: Math.random() * Math.PI, color: color === 'eraser' ? '#fff' : color === 'rainbow' ? strokeColor() : color, label: '' }, 1);
+    return;
+  }
   const star = tool === 'stars';
   drawShape(pctx, { shape: star ? 'star' : 'heart', x, y, r: size * 0.8 + 10, rot: star ? Math.random() * Math.PI : (Math.random() - 0.5) * 0.5, color: strokeColor(), label: '' }, 1);
+}
+function spray(x, y) {   // a puff of little dots, like a spray can
+  pctx.fillStyle = strokeColor();
+  const R = color === 'eraser' ? size * 2.5 : size * 1.3 + 10;
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * R;
+    pctx.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, 2.2, 2.2);
+  }
 }
 function sparkle(x, y) {   // little four-pointed twinkles around the glitter line
   for (let i = 0; i < 2; i++) {

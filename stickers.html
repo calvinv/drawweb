@@ -185,6 +185,42 @@ const BOOKS = {
       <path d="M330 600 Q380 450 400 300 L440 300 Q450 450 520 600 Z" fill="#e8cfa0"/>
       <g fill="#6fbf55"><ellipse cx="120" cy="420" rx="90" ry="26"/><ellipse cx="660" cy="470" rx="110" ry="30"/></g>` },
 
+  dino: { name: 'Dinosaurs', cover: '🦖',
+    stickers: '🦕 🦖 🥚 🌋 🌴 🦎 🐊 🐢 🦴 🌿 🐉 🌞 🪨 🍃 🐛 🦅',
+    scene: k => `${sky(k + 's', '#ffb36b', '#ffe9a8')}
+      <circle cx="140" cy="110" r="52" fill="#fff3b0"/>
+      <polygon points="430,330 560,110 600,110 730,330" fill="#8a5a44"/><path d="M560 110 Q580 80 600 110 L590 140 L570 140 Z" fill="#ff5a36"/>
+      <g fill="#bbb" opacity=".8"><circle cx="575" cy="70" r="20"/><circle cx="600" cy="40" r="26"/><circle cx="640" cy="20" r="18"/></g>
+      <path d="M0 360 Q260 300 520 360 T800 340 L800 600 L0 600 Z" fill="#7cbf4f"/>
+      <path d="M0 470 Q300 420 800 460 L800 600 L0 600 Z" fill="#c9a26b"/>
+      <g fill="none" stroke="#8a5a2b" stroke-width="14" stroke-linecap="round"><path d="M110 470 Q120 360 100 270"/><path d="M700 470 Q690 380 715 300"/></g>
+      <g fill="#3f9a3a"><ellipse cx="60" cy="270" rx="60" ry="18" transform="rotate(20 60 270)"/><ellipse cx="150" cy="265" rx="60" ry="18" transform="rotate(-20 150 265)"/><ellipse cx="100" cy="250" rx="18" ry="50"/>
+        <ellipse cx="665" cy="300" rx="60" ry="18" transform="rotate(20 665 300)"/><ellipse cx="760" cy="295" rx="60" ry="18" transform="rotate(-20 760 295)"/><ellipse cx="715" cy="280" rx="18" ry="50"/></g>` },
+
+  jungle: { name: 'Jungle', cover: '🦁',
+    stickers: '🦁 🐯 🐒 🦍 🐘 🦒 🦓 🦛 🐍 🦜 🐊 🦥 🐆 🍌 🥥 🌴 🌺 🦋',
+    scene: k => `${sky(k + 's', '#bdf0a8', '#f6ffd9')}
+      <circle cx="650" cy="90" r="50" fill="#fff3a0"/>
+      <g fill="#2f8f46"><ellipse cx="80" cy="40" rx="190" ry="90"/><ellipse cx="420" cy="0" rx="230" ry="70"/><ellipse cx="760" cy="30" rx="160" ry="90"/></g>
+      <g fill="none" stroke="#3a7a2a" stroke-width="7" stroke-linecap="round"><path d="M200 60 Q210 160 190 240"/><path d="M560 40 Q570 140 548 200"/><path d="M640 60 Q650 120 640 170"/></g>
+      <g fill="#5fbf4f"><ellipse cx="190" cy="250" rx="14" ry="22"/><ellipse cx="548" cy="208" rx="12" ry="20"/><ellipse cx="640" cy="178" rx="10" ry="16"/></g>
+      <path d="M0 400 Q200 350 420 400 T800 380 L800 600 L0 600 Z" fill="#6cc24a"/>
+      <path d="M0 520 Q220 470 480 515 T800 500 L800 600 L0 600 Z" fill="#4fa83a"/>
+      <path d="M260 600 Q330 520 420 470 Q520 430 800 450 L800 490 Q540 480 450 510 Q380 540 350 600 Z" fill="#5fb6e8"/>
+      <g fill="#3a8f2e"><ellipse cx="60" cy="440" rx="80" ry="40"/><ellipse cx="740" cy="410" rx="90" ry="40"/></g>
+      <g fill="#ff5fa2"><circle cx="40" cy="420" r="10"/><circle cx="90" cy="430" r="9"/><circle cx="720" cy="392" r="10"/><circle cx="770" cy="402" r="8"/></g>` },
+
+  city: { name: 'Busy city', cover: '🚗',
+    stickers: '🚗 🚕 🚌 🚓 🚑 🚒 🚚 🚜 🚲 🛴 🚦 🚂 ✈️ 🚁 👮 👷 🐕 🎈',
+    scene: k => `${sky(k + 's', '#8fd3ff', '#e8f7ff')}
+      ${fluff(140, 90, 0.9)}${fluff(600, 70, 0.7)}
+      ${[[20, 200, 120, '#ffb36b'], [150, 150, 110, '#9fa8ff'], [270, 230, 100, '#ff8fb0'], [380, 120, 130, '#7fd8c4'], [520, 190, 110, '#ffd84d'], [640, 140, 140, '#c3a6ff']].map(([x, y, w, c]) =>
+        `<rect x="${x}" y="${y}" width="${w}" height="${440 - y}" fill="${c}"/>` +
+        Array.from({ length: Math.floor((400 - y) / 50) }, (_, r) => [0, 1, 2].map(i => `<rect x="${x + 14 + i * (w - 28) / 3}" y="${y + 20 + r * 50}" width="${(w - 28) / 3 - 10}" height="28" rx="4" fill="#fff" opacity=".8"/>`).join('')).join('')).join('')}
+      <rect x="0" y="440" width="800" height="40" fill="#cfcfd8"/>
+      <rect x="0" y="480" width="800" height="120" fill="#5b5b66"/>
+      <g fill="#fff">${Array.from({ length: 9 }, (_, i) => `<rect x="${i * 95 + 10}" y="535" width="55" height="10" rx="5"/>`).join('')}</g>` },
+
   snow: { name: 'Snow land', cover: '⛄', shop: 'book-snow', price: 15,
     stickers: '⛄ ❄️ 🐧 🦌 🛷 🎿 🧣 🧤 ☃️ 🌲 🎄 🐻‍❄️ ⛸️ 🦊 🍪 ☕ ⭐ 🐰',
     scene: k => `${sky(k + 's', '#a9d8ff', '#eef8ff')}
@@ -206,22 +242,37 @@ const BOOKS = {
       <g fill="#3f9a3a"><ellipse cx="70" cy="335" rx="60" ry="17" transform="rotate(22 70 335)"/><ellipse cx="160" cy="330" rx="60" ry="17" transform="rotate(-22 160 330)"/><ellipse cx="110" cy="312" rx="17" ry="48"/></g>
       <g fill="#e8a0a0"><circle cx="500" cy="540" r="9"/><circle cx="640" cy="500" r="7"/></g>` },
 
-  dino: { name: 'Dinosaurs', cover: '🦖',
-    stickers: '🦕 🦖 🥚 🌋 🌴 🦎 🐊 🐢 🦴 🌿 🐉 🌞 🪨 🍃 🐛 🦅',
-    scene: k => `${sky(k + 's', '#ffb36b', '#ffe9a8')}
-      <circle cx="140" cy="110" r="52" fill="#fff3b0"/>
-      <polygon points="430,330 560,110 600,110 730,330" fill="#8a5a44"/><path d="M560 110 Q580 80 600 110 L590 140 L570 140 Z" fill="#ff5a36"/>
-      <g fill="#bbb" opacity=".8"><circle cx="575" cy="70" r="20"/><circle cx="600" cy="40" r="26"/><circle cx="640" cy="20" r="18"/></g>
-      <path d="M0 360 Q260 300 520 360 T800 340 L800 600 L0 600 Z" fill="#7cbf4f"/>
-      <path d="M0 470 Q300 420 800 460 L800 600 L0 600 Z" fill="#c9a26b"/>
-      <g fill="none" stroke="#8a5a2b" stroke-width="14" stroke-linecap="round"><path d="M110 470 Q120 360 100 270"/><path d="M700 470 Q690 380 715 300"/></g>
-      <g fill="#3f9a3a"><ellipse cx="60" cy="270" rx="60" ry="18" transform="rotate(20 60 270)"/><ellipse cx="150" cy="265" rx="60" ry="18" transform="rotate(-20 150 265)"/><ellipse cx="100" cy="250" rx="18" ry="50"/>
-        <ellipse cx="665" cy="300" rx="60" ry="18" transform="rotate(20 665 300)"/><ellipse cx="760" cy="295" rx="60" ry="18" transform="rotate(-20 760 295)"/><ellipse cx="715" cy="280" rx="18" ry="50"/></g>` },
+  fairy: { name: 'Fairy forest', cover: '🧚', shop: 'book-fairy', price: 15,
+    stickers: '🧚‍♀️ 🧚‍♂️ 🍄 🦋 🌸 🪄 ✨ 🌙 🦉 🐞 🐌 🦔 🐿️ 🌼 💫 🫖 🧁 🦄',
+    scene: k => `${sky(k + 's', '#5b3f9e', '#f3a6d8')}
+      ${stars(50, 11, 260)}
+      <circle cx="660" cy="100" r="44" fill="#fff6c2"/><circle cx="680" cy="88" r="40" fill="#7a56b8"/>
+      <g fill="#3f2f7a"><path d="M40 460 L40 210 Q70 150 100 210 L100 460 Z"/><path d="M700 470 L700 200 Q735 140 770 200 L770 470 Z"/></g>
+      <g fill="#4f9a5a"><circle cx="70" cy="190" r="80"/><circle cx="20" cy="240" r="60"/><circle cx="130" cy="230" r="60"/><circle cx="735" cy="180" r="80"/><circle cx="790" cy="230" r="60"/><circle cx="680" cy="230" r="60"/></g>
+      <path d="M0 430 Q240 380 460 430 T800 420 L800 600 L0 600 Z" fill="#7fcf8a"/>
+      <path d="M0 520 Q300 480 800 510 L800 600 L0 600 Z" fill="#62b672"/>
+      <g><rect x="380" y="380" width="40" height="70" rx="10" fill="#fff3e0"/><path d="M340 390 Q400 300 460 390 Z" fill="#e8434f"/><g fill="#fff"><circle cx="380" cy="365" r="8"/><circle cx="410" cy="345" r="7"/><circle cx="435" cy="372" r="6"/></g><rect x="393" y="412" width="16" height="24" rx="8" fill="#a0526e"/></g>
+      <g fill="#fff8a0" opacity=".9"><circle cx="220" cy="330" r="5"/><circle cx="560" cy="300" r="5"/><circle cx="300" cy="250" r="4"/><circle cx="620" cy="380" r="4"/><circle cx="170" cy="420" r="4"/></g>` },
+
+  pirate: { name: 'Pirate island', cover: '🏴‍☠️', shop: 'book-pirate', price: 15,
+    stickers: '🏴‍☠️ 🦜 ⚓ 💰 💎 🗺️ ⛵ 🐙 🦈 🐒 🌴 🦀 🐚 🔭 🗝️ 🪙 🐢 🌊',
+    scene: k => `${sky(k + 's', '#6cc6ff', '#dff4ff')}
+      <circle cx="120" cy="90" r="48" fill="#ffd84d"/>${fluff(520, 90, 0.9)}
+      <path d="M0 330 L800 330 L800 600 L0 600 Z" fill="#2d8fd6"/>
+      <g fill="none" stroke="#fff" stroke-width="5" opacity=".5"><path d="M40 400 q20 -12 40 0 t40 0"/><path d="M520 470 q20 -12 40 0 t40 0"/><path d="M300 540 q20 -12 40 0 t40 0"/></g>
+      <path d="M420 470 Q480 360 640 350 Q780 345 820 420 L820 520 Q620 540 420 470 Z" fill="#f7dc9a"/>
+      <path d="M600 430 Q610 320 590 240" fill="none" stroke="#8a5a2b" stroke-width="16" stroke-linecap="round"/>
+      <g fill="#3f9a3a"><ellipse cx="550" cy="245" rx="60" ry="17" transform="rotate(22 550 245)"/><ellipse cx="640" cy="240" rx="60" ry="17" transform="rotate(-22 640 240)"/><ellipse cx="590" cy="222" rx="17" ry="48"/></g>
+      <g transform="translate(160 260)"><path d="M0 70 L220 70 L190 120 L30 120 Z" fill="#8a5a2b"/><rect x="104" y="-90" width="10" height="160" fill="#5a3a1b"/>
+        <path d="M114 -80 Q190 -30 114 40 Z" fill="#fff"/><path d="M104 -80 Q40 -30 104 40 Z" fill="#f4f1ea"/><path d="M114 -90 L160 -80 L114 -66 Z" fill="#222"/></g>
+      <g transform="translate(680 400)"><rect x="-30" y="-10" width="60" height="38" rx="6" fill="#a0632b"/><path d="M-30 -10 Q0 -40 30 -10 Z" fill="#7a4a22"/><rect x="-6" y="-6" width="12" height="14" fill="#ffd84d"/></g>` },
 };
 const PACKS = {
   'pack-treats': '🍩 🍪 🍰 🍫 🍬 🍿 🧃 🍕 🍓 🍉',
   'pack-pets': '🐶 🐱 🐹 🐰 🦜 🐢 🐠 🐴 🐾 🦴',
   'pack-party': '🎈 🎉 🎁 🎂 🎊 🥳 🎀 🪅 🧁 🎵',
+  'pack-faces': '😀 😂 😍 😎 🤩 😜 🥰 😴 🤪 😮',
+  'pack-sport': '⚽ 🏀 🎾 🏈 ⚾ 🏓 🥅 🏆 🥇 🛹',
 };
 const unlocked = key => !BOOKS[key].shop || STARS.owns(BOOKS[key].shop);
 const svgScene = (key, idKey = key) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">${BOOKS[key].scene(idKey)}</svg>`;

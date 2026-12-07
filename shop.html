@@ -111,12 +111,21 @@ STARS.show();
 // ================= what's for sale =================
 // ids are what the games look for in STARS.owns(); `go` is where to use it.
 const neonIcon = `<svg viewBox="0 0 100 60">${['#39ff14', '#ff2fd6', '#00e5ff', '#fff01f'].map((c, i) => `<circle cx="${16 + i * 23}" cy="30" r="13" fill="${c}" stroke="#4a3426" stroke-width="4"/>`).join('')}</svg>`;
+const pastelIcon = `<svg viewBox="0 0 100 60">${['#ffc8dd', '#bde0fe', '#caffbf', '#fdffb6'].map((c, i) => `<circle cx="${16 + i * 23}" cy="30" r="13" fill="${c}" stroke="#4a3426" stroke-width="4"/>`).join('')}</svg>`;
 const SECTIONS = [
   { title: '🖍️ For drawing', items: [
     { id: 'draw-neon', name: 'Neon colours', what: 'Super bright paints', icon: neonIcon, price: 8, go: 'index.html' },
     { id: 'draw-glitter', name: 'Glitter brush', what: 'Sparkly lines', icon: '✨', price: 12, go: 'index.html' },
     { id: 'draw-stars', name: 'Star brush', what: 'Draw with stars', icon: '🌟', price: 10, go: 'index.html' },
     { id: 'draw-hearts', name: 'Heart brush', what: 'Draw with hearts', icon: '💖', price: 10, go: 'index.html' },
+    { id: 'draw-pastel', name: 'Soft colours', what: 'Pastel paints', icon: pastelIcon, price: 8, go: 'index.html' },
+    { id: 'draw-flowers', name: 'Flower brush', what: 'Draw with flowers', icon: '🌼', price: 10, go: 'index.html' },
+    { id: 'draw-spray', name: 'Spray paint', what: 'Pssssht!', icon: '💨', price: 10, go: 'index.html' },
+    { id: 'draw-animals', name: 'Animal stamps', what: 'Stamp animal faces', icon: '🐾', price: 15, go: 'index.html' },
+  ] },
+  { title: '🎨 For colouring in', items: [
+    { id: 'pics-space', name: 'Space pictures', what: 'Rocket, planet and flying saucer', icon: '🚀', price: 12, go: 'paint.html' },
+    { id: 'pics-sea', name: 'Sea pictures', what: 'Octopus, whale and crab', icon: '🐙', price: 12, go: 'paint.html' },
   ] },
   { title: '🌈 For sticker books', items: [
     { id: 'pack-treats', name: 'Sweet treats', what: 'Stickers for every book', icon: '🍩', price: 8, go: 'stickers.html' },
@@ -124,21 +133,37 @@ const SECTIONS = [
     { id: 'pack-party', name: 'Party time', what: 'Stickers for every book', icon: '🎈', price: 8, go: 'stickers.html' },
     { id: 'book-snow', name: 'Snow land', what: 'A new sticker book', icon: '⛄', price: 15, go: 'stickers.html' },
     { id: 'book-beach', name: 'Beach day', what: 'A new sticker book', icon: '🏖️', price: 15, go: 'stickers.html' },
+    { id: 'book-fairy', name: 'Fairy forest', what: 'A new sticker book', icon: '🧚', price: 15, go: 'stickers.html' },
+    { id: 'book-pirate', name: 'Pirate island', what: 'A new sticker book', icon: '🏴‍☠️', price: 15, go: 'stickers.html' },
+    { id: 'pack-faces', name: 'Funny faces', what: 'Stickers for every book', icon: '😜', price: 8, go: 'stickers.html' },
+    { id: 'pack-sport', name: 'Sports', what: 'Stickers for every book', icon: '⚽', price: 8, go: 'stickers.html' },
   ] },
   { title: '🍦 For the ice cream shop', items: [
     { id: 'ice-bubblegum', name: 'Bubblegum', what: 'A new flavour', icon: '🍬', price: 6, go: 'icecream.html' },
     { id: 'ice-rainbow', name: 'Rainbow', what: 'A new flavour', icon: '🌈', price: 10, go: 'icecream.html' },
     { id: 'top-sauce', name: 'Chocolate sauce', what: 'A new topping', icon: '🍫', price: 6, go: 'icecream.html' },
     { id: 'top-wafer', name: 'Wafer', what: 'A new topping', icon: '🧇', price: 6, go: 'icecream.html' },
+    { id: 'ice-cookies', name: 'Cookies and cream', what: 'A new flavour', icon: '🍪', price: 8, go: 'icecream.html' },
+    { id: 'ice-lemon', name: 'Lemon', what: 'A new flavour', icon: '🍋', price: 6, go: 'icecream.html' },
+    { id: 'ice-watermelon', name: 'Watermelon', what: 'A new flavour', icon: '🍉', price: 8, go: 'icecream.html' },
+    { id: 'top-chips', name: 'Chocolate chips', what: 'A new topping', icon: '🟤', price: 6, go: 'icecream.html' },
+    { id: 'top-bear', name: 'Gummy bear', what: 'A new topping', icon: '🐻', price: 8, go: 'icecream.html' },
   ] },
   { title: '🏆 Prizes to collect', items: [
     { id: 'prize-teddy', name: 'Teddy', icon: '🧸', price: 20 },
+    { id: 'prize-puppy', name: 'Puppy', icon: '🐶', price: 25 },
     { id: 'prize-crown', name: 'Crown', icon: '👑', price: 30 },
+    { id: 'prize-robot', name: 'Robot', icon: '🤖', price: 35 },
     { id: 'prize-trophy', name: 'Trophy', icon: '🏆', price: 40 },
+    { id: 'prize-mermaid', name: 'Mermaid', icon: '🧜‍♀️', price: 45 },
     { id: 'prize-unicorn', name: 'Unicorn', icon: '🦄', price: 50 },
+    { id: 'prize-rainbow', name: 'Big rainbow', icon: '🌈', price: 55 },
     { id: 'prize-rocket', name: 'Rocket', icon: '🚀', price: 60 },
+    { id: 'prize-dino', name: 'Dinosaur', icon: '🦖', price: 70 },
     { id: 'prize-castle', name: 'Castle', icon: '🏰', price: 80 },
+    { id: 'prize-ufo', name: 'Spaceship', icon: '🛸', price: 90 },
     { id: 'prize-dragon', name: 'Dragon', icon: '🐉', price: 100 },
+    { id: 'prize-treasure', name: 'Treasure', icon: '💎', price: 150 },
   ] },
 ];
 const PRIZES = SECTIONS[SECTIONS.length - 1].items;
